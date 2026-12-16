@@ -84,7 +84,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 main{max-width:520px;padding-left:20px;padding-right:20px} header{margin-bottom:24px} header .muted{font-size:10px;letter-spacing:2px;font-weight:700} h1{font-size:38px;letter-spacing:-2px} h2{font-size:22px} .card{border-radius:23px;box-shadow:0 2px 12px #00000006;border:1px solid var(--line)} .balance{background:linear-gradient(132deg,#202735,#101318 65%,#39485c);border:0;min-height:178px;padding:24px;box-shadow:0 12px 24px #10182722;position:relative;overflow:hidden} .balance:after{content:'';position:absolute;width:210px;height:210px;border:1px solid #ffffff19;border-radius:50%;right:-70px;top:-88px;pointer-events:none;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06} .balance .muted{color:#d2dae6} .big{font-size:clamp(34px,9vw,46px);font-weight:680;letter-spacing:-2px;font-variant-numeric:tabular-nums} .grid .card{padding:16px} .amount{font-variant-numeric:tabular-nums} button{border-radius:15px} .tabbar{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)} .tabbar button[aria-current=page]{border-radius:14px} .account{border-radius:22px;box-shadow:0 5px 14px #00000012} .icon{border-radius:15px} .bankPanel{margin-top:14px;display:flex;align-items:center;gap:12px} .bankPanel .item strong{display:block;margin-bottom:4px} .bankPanel .plain{white-space:nowrap} textarea{font:inherit;width:100%;min-height:120px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px} .importRow{padding:12px 0;border-bottom:1px solid var(--line)} .importRow label{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--text)} .importRow input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--blue)} .importRow select{margin-top:6px;font-size:14px;min-height:40px} #importDialog{width:min(500px,calc(100% - 24px))} #importStatus,#merchantHint{line-height:1.4} .bankLabel{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
 
 .walletPanel{margin-top:0}.walletPanel .icon{background:#17191e;color:#fff;font-size:24px}.walletPanel .item{min-width:0}.walletPanel .plain{white-space:nowrap;flex-shrink:0}.walletInfo{padding:12px;background:var(--bg);border-radius:14px;margin:10px 0;line-height:1.5}.walletInfo summary{font-weight:650;cursor:pointer}.walletInfo pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.walletInfo p{font-size:13px}.walletPanel button{min-height:44px} #walletDialog textarea{min-height:100px} #walletDialog .secondary{margin-top:8px} #walletDialog .hint{overflow-wrap:anywhere}
-#autoReport{border:1px solid var(--blue);line-height:1.5;overflow-wrap:anywhere}#autoReport strong{display:block}#autoReport button{margin:8px 12px 0 0}#autoInfo{color:var(--blue)}#autoLink[hidden],#autoReport[hidden],#autoOff[hidden]{display:none}.walletInfo p{line-height:1.45}input[type=date]{min-width:0;max-width:100%}</style></head>
+#autoReport{border:1px solid var(--blue);line-height:1.5;overflow-wrap:anywhere}#autoReport strong{display:block}#autoReport button{margin:8px 12px 0 0}#autoInfo{color:var(--blue)}#autoLink[hidden],#autoReport[hidden],#autoOff[hidden]{display:none}.walletInfo p{line-height:1.45}input[type=date]{min-width:0;max-width:100%}#syncDialog [hidden]{display:none!important}#syncDialog input,#syncDialog select{display:block;width:100%;min-width:0}#syncDialog button.wide{margin:15px 0}#syncDialog{overflow-wrap:anywhere}#syncMsg{color:var(--blue)}#syncDialog label{margin-top:12px;display:block}</style></head>
 <body><main>
 <header><div><div class="muted">ЛИЧНЫЕ ФИНАНСЫ</div><h1>FinFlow<span style="color:var(--blue)">.</span></h1></div><button class="plain" id="export">CSV ↓</button></header>
 <div class="card" id="autoReport" role="status" hidden></div><div id="saveWarning" role="alert" hidden></div>
@@ -93,12 +93,32 @@ main{max-width:520px;padding-left:20px;padding-right:20px} header{margin-bottom:
 <div class="grid"><section class="card"><div class="muted">↙ Доходы</div><div class="amount green" id="income">0 ₸</div></section><section class="card"><div class="muted">↗ Расходы</div><div class="amount red" id="expense">0 ₸</div></section></div>
 <button class="wide" id="add">＋ Добавить операцию</button>
 <button class="wide secondary" id="transfer" style="margin-top:8px">⇄ Перевести между счетами</button>
-<section class="card bankPanel"><div class="icon" aria-hidden="true">⇩</div><div class="item"><div class="bankLabel">Банки · локальный импорт</div><strong>Импорт операций</strong><div class="muted">PDF / CSV · Автокатегории</div></div><button class="plain" id="bankImport" type="button">Открыть</button></section><section class="card bankPanel walletPanel"><div class="icon" aria-hidden="true"></div><div class="item"><div class="bankLabel">Apple Pay · через Команды</div><strong>Добавить покупку</strong><div class="muted">Автозапись и ручной импорт</div></div><button class="plain" id="walletOpen" type="button">Открыть</button></section><h2>История операций</h2><section class="card" id="history"></section></div>
+<section class="card bankPanel"><div class="icon" aria-hidden="true">⇩</div><div class="item"><div class="bankLabel">Банки · локальный импорт</div><strong>Импорт операций</strong><div class="muted">PDF / CSV · Автокатегории</div></div><button class="plain" id="bankImport" type="button">Открыть</button></section><section class="card bankPanel"><div class="icon">↻</div><div class="item"><div class="bankLabel">Apple Pay · без Safari</div><strong>Синхронизация</strong><div id="syncLine" class="muted" role="status">Не подключена</div></div><button class="plain" id="syncOpen">Открыть</button></section>
+<dialog id="syncDialog"><div class="sheethead"><h2>Покупки из Wallet</h2><button id="syncClose" class="plain">Закрыть</button></div>
+<p class="muted hint">После настройки «Команды» отправят сумму, магазин, дату и категорию в твой проект Supabase. Старая история останется здесь. Используй один профиль на устройстве.</p>
+<div id="syncLogin"><label for="syncHost">Адрес проекта Supabase</label><input id="syncHost" placeholder="https://….supabase.co" autocapitalize="none" type="url">
+<label for="syncKey">Публичный ключ проекта</label><input id="syncKey" placeholder="sb_publishable_…" autocapitalize="none">
+<form id="syncForm"><label for="syncEmail">Почта пользователя FinFlow</label><input id="syncEmail" type="email" required autocomplete="username">
+<label for="syncPass">Пароль пользователя FinFlow</label><input id="syncPass" type="password" required autocomplete="current-password"><button class="wide">Войти</button></form></div>
+<div id="syncActive" hidden><strong id="syncUser"></strong>
+<button id="syncNow" class="wide secondary">Обновить расходы</button>
+<label for="syncAccount">Счёт одной карты в тенге</label><select id="syncAccount"></select>
+<button id="syncPair" class="wide">Создать ключ для «Команд»</button>
+<p class="muted hint">Новый ключ заменяет прошлый. Сохрани его только в своей команде. Не показывай его на скриншотах.</p>
+<div id="syncSetup" hidden><p>После Base64 добавь «Получить содержимое URL». Выбери POST и тело запроса JSON.</p>
+<label>URL<input id="syncURL" readonly></label>
+<label>Заголовок apikey<input id="syncPublic" readonly></label>
+<label>Поле p_token · текст<input type="password" readonly id="syncToken"></label><button class="plain" id="syncCopy">Скопировать личный ключ</button>
+<p>Поле p_payload · текст — вставь переменную «Кодированный Base64 файл». Для проверки добавь «Показать результат».</p></div>
+<button class="plain" id="syncRevoke">Отозвать ключ</button> <button class="plain" id="syncLogout">Выйти</button>
+<p class="muted hint">При выходе локальные записи сохраняются. Изменение и удаление расходов на телефоне не меняет серверную историю.</p></div>
+<p role="status" id="syncMsg"></p></dialog>
+<section class="card bankPanel walletPanel"><div class="icon" aria-hidden="true"></div><div class="item"><div class="bankLabel">Apple Pay · через Команды</div><strong>Добавить покупку</strong><div class="muted">Прежний способ через Safari</div></div><button class="plain" id="walletOpen" type="button">Открыть</button></section><h2>История операций</h2><section class="card" id="history"></section></div>
 <div class="page" id="pageAccounts" hidden><div class="linkrow accountTitle"><h2 class="sectionTitle">Мои счета</h2><button class="plain" id="addAccount">＋ Счёт</button></div><section class="accounts" id="accounts"></section><button class="wide secondary" id="accountTransfer">⇄ Перевести между счетами</button><p class="muted subtle">Счета ведутся вручную. Переводы между ними не считаются расходом или доходом.</p></div>
 <div class="page" id="pageAnalytics" hidden><div class="linkrow"><h2 class="sectionTitle">Аналитика</h2><input type="month" class="month" id="analyticsMonth" aria-label="Месяц аналитики"></div><div class="grid"><section class="card"><div class="muted">Доходы</div><div id="analyticsIncome" class="amount green">0 ₸</div></section><section class="card"><div class="muted">Расходы</div><div id="analyticsExpense" class="amount red">0 ₸</div></section></div><section class="card"><div class="summaryline"><span>Разница за месяц</span><strong id="netMonth">0 ₸</strong></div></section><h2>Куда уходят деньги</h2><section class="card" id="stats"></section></div>
 <div class="page" id="pageGoals" hidden><div class="linkrow"><h2 class="sectionTitle">Мои цели</h2><button class="plain" id="addGoal">＋ Цель</button></div><section class="card balance"><div class="muted">Отмечено в накоплениях</div><div class="big" id="goalTotal">0 ₸</div><div class="muted" id="goalTargetTotal"></div></section><p class="muted subtle">Цели — отдельный ручной учёт накоплений. Они не меняют баланс счетов. Переводы денег отмечай в разделе «Счета».</p><section id="goals"></section></div>
 <div class="page" id="pagePlan" hidden><h2 class="sectionTitle">Планирование</h2><div class="linkrow"><h2>Календарь</h2><input type="month" class="month" id="planMonth" aria-label="Месяц планирования"></div><section class="card"><div id="calendar" class="calendar"></div><div id="dayDetail"></div></section><div class="linkrow"><h2>Бюджеты</h2><button type="button" class="plain" id="addBudget">＋ Лимит</button></div><section id="budgets"></section><div class="linkrow"><h2>Подписки</h2><button type="button" class="plain" id="addSub">＋ Подписка</button></div><section class="card"><div class="muted">Запланировано в месяц</div><div class="amount" id="subTotal">0 ₸</div><p class="muted hint">Платежи не списываются автоматически. Отмечай их после фактической оплаты.</p></section><section id="subs"></section><h2>Настройки</h2><section class="card settingsActions"><label for="themeSelect">Оформление</label><select id="themeSelect"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select><button type="button" class="wide secondary" id="backupExport">Скачать резервную копию</button><button type="button" class="wide secondary" id="backupImport">Восстановить из файла</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted hint">Копия содержит все финансовые данные. Храни её в безопасном месте. Восстановление заменяет текущие данные, а не объединяет их.</p><div class="formError" id="backupStatus" role="status"></div></section></div>
-<div class="footer">FinFlow · v1.0 · Локальный режим · Без аккаунта</div>
+<div class="footer">FinFlow · v1.1 · FinFlow</div>
 </main>
 <nav class="tabbar" aria-label="Разделы приложения">
 <button type="button" data-page="Home" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
@@ -510,4 +530,119 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&!readFailed){try{refreshD
 receive();
 
 if('serviceWorker'  in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+(()=>{
+const sk='finflow.cloud.11';
+const get=()=>JSON.parse(localStorage.getItem(sk)||'null');
+const status=msg=>{$('syncLine').textContent=$('syncMsg').textContent=msg;};
+const base=s=>s.host+'|'+s.user;
+let busy=false;
+function paint(){
+ const s=get();
+ $('syncLogin').hidden=!!s;$('syncActive').hidden=!s;$('syncUser').textContent=s?.email||'';
+ $('syncAccount').replaceChildren(new Option('Выбери счёт',''),...accounts.map(a=>new Option(a.name,a.id)));
+ $('syncAccount').value=s?.account||'';
+ if(s){$('syncURL').value=s.host+'/rest/v1/rpc/ff_send';$('syncPublic').value=s.pub;}
+}
+function clearSecret(){$('syncToken').value='';$('syncSetup').hidden=true;$('syncPass').value='';}
+async function send(s,path,body,auth=false){
+ if(!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co$/.test(s.host)||!/^sb_publishable_[\w-]+$/.test(s.pub))throw Error('Проверь адрес проекта и публичный ключ.');
+ let r;
+ try{r=await fetch(s.host+path,{method:'POST',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{apikey:s.pub,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+s.access}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});}
+ catch{throw Error('Нет связи с Supabase. Повтори позже.');}
+ if(!r.ok)throw Error([400,401,403].includes(r.status)?'Проверь данные входа и настройки проекта. При необходимости войди снова.':'Ошибка сервера '+r.status+'. Проверь установку SQL.');
+ return r.status===204?null:r.json();
+}
+function session(s,r){
+ if(!r.user?.id||!r.access_token||!r.refresh_token||s.user&&s.user!==r.user.id)throw Error('Ошибка входа.');
+ return {...s,user:r.user.id,email:r.user.email,access:r.access_token,refresh:r.refresh_token,expires:Date.now()+r.expires_in*1000};
+}
+async function active(){
+ let s=get();if(!s)throw Error('Войди в FinFlow.');
+ if(s.expires<Date.now()+60000){
+ const next=session(s,await send(s,'/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh}));
+ if(get()?.refresh!==s.refresh)throw Error('Сеанс изменился.');
+ localStorage.setItem(sk,JSON.stringify(next));s=next;
+ }
+ return s;
+}
+async function work(fn){
+ if(busy)return;
+ busy=true;
+ try{if(readFailed)throw Error('Проверь локальное хранилище.');
+ if(navigator.locks)await navigator.locks.request('finflow-cloud',fn);else await fn();}
+ catch(e){status(e.message||'Повтори подключение.');}
+ finally{busy=false;}
+}
+async function pull(){
+ const s=await active();
+ let added=0;
+ for(let i=0;i<20;i++){
+ refreshData();
+ if(plan.cloudOwner&&plan.cloudOwner!==base(s))throw Error('Эта история связана с другим профилем.');
+ const after=plan.cloudLast||0;
+ const rows=await send(s,'/rest/v1/rpc/ff_pull',{p_after:after},true);
+ if(!Array.isArray(rows))throw Error('Не удалось прочитать покупки.');
+ if(get()?.user!==s.user)throw Error('Сеанс изменился.');
+ refreshData();
+ if((plan.cloudLast||0)!==after||plan.cloudOwner&&plan.cloudOwner!==base(s))throw Error('История изменилась. Обнови ещё раз.');
+ const next=[...tx];let last=after;
+ for(const r of rows){
+ if(!Number.isSafeInteger(r.id)||r.id<=last||!positive(r.amount)||!validDate(r.purchased)||typeof r.merchant!=='string'||typeof r.category!=='string')throw Error('Ошибка формата покупки.');
+ if(!accounts.some(a=>a.id===r.account))throw Error('Счёт отсутствует. Восстанови исходную копию со счетами.');
+ const id='ff11-'+s.user+'-'+r.id;
+ if(!next.some(t=>t.id===id)){
+ const label=normalizeMerchant(r.category).replace(/ё/g,'е');
+ const category=label==='образование'?'📚 Учёба':cats.expense.find(c=>normalizeMerchant(c).replace(/ё/g,'е')===label)||'📦 Другое';
+ next.push({id,kind:'expense',amount:r.amount,date:r.purchased,merchant:r.merchant,account:r.account,category,note:'Apple Pay · '+r.category});
+ }
+ last=r.id;
+ }
+ if(rows.length||!plan.cloudOwner){
+ if(!persist(next,accounts,goals,{...plan,cloudOwner:base(s),cloudLast:last}))throw Error('Ошибка записи на устройстве.');
+ added+=rows.length;render();
+ }
+ if(rows.length<100){status(added?'Получено покупок — '+added:'Обновлено в '+new Date().toLocaleTimeString('ru-RU'));return;}
+ }
+ status('Есть ещё покупки. Нажми «Обновить расходы».');
+}
+$('syncOpen').onclick=()=>{paint();$('syncDialog').showModal();};
+$('syncClose').onclick=()=>$('syncDialog').close();
+$('syncDialog').addEventListener('close',clearSecret);
+$('syncForm').onsubmit=e=>{e.preventDefault();work(async()=>{
+ const host=$('syncHost').value.trim().replace(/\/$/,'').toLowerCase(),pub=$('syncKey').value.trim();
+ const password=$('syncPass').value;$('syncPass').value='';
+ const s=session({host,pub},await send({host,pub},'/auth/v1/token?grant_type=password',{email:$('syncEmail').value.trim(),password}));
+ refreshData();if(plan.cloudOwner&&plan.cloudOwner!==base(s))throw Error('Эта история связана с другим профилем.');
+ localStorage.setItem(sk,JSON.stringify(s));paint();await pull();
+});};
+$('syncPair').onclick=()=>work(async()=>{
+ const id=$('syncAccount').value;
+ if(!accounts.some(a=>a.id===id))throw Error('Выбери счёт.');
+ if(!confirm('Создать новый ключ для '+accountName(id)+'? Старый ключ команды перестанет работать.'))return;
+ const s=await active();clearSecret();
+ const token=await send(s,'/rest/v1/rpc/ff_pair',{p_account:id},true);
+ if(!/^[a-f0-9]{64}$/.test(token))throw Error('Сервер не вернул ключ.');
+ localStorage.setItem(sk,JSON.stringify({...s,account:id}));
+ $('syncSetup').hidden=false;$('syncToken').value=token;status('Скопируй ключ до закрытия окна.');
+});
+$('syncCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('syncToken').value);$('syncMsg').textContent='Личный ключ скопирован.';}catch{$('syncToken').select();$('syncMsg').textContent='Скопируй выделенное значение.';}};
+$('syncRevoke').onclick=()=>work(async()=>{
+ if(!confirm('Остановить отправку покупок из «Команд»?'))return;
+ const s=await active();await send(s,'/rest/v1/rpc/ff_pair',{p_account:null},true);
+ clearSecret();localStorage.setItem(sk,JSON.stringify({...s,account:''}));paint();status('Ключ отозван.');
+});
+$('syncLogout').onclick=()=>work(async()=>{
+ const s=get();localStorage.removeItem(sk);clearSecret();paint();status('Выполнен выход. Ключ команды остаётся действующим.');
+ if(s)try{await send(s,'/auth/v1/logout?scope=local',{},true);}catch{status('Выполнен локальный выход. Ключ команды остаётся действующим.');}
+});
+function sync(){if(get()&&!readFailed)work(pull);}
+$('syncNow').onclick=sync;
+window.addEventListener('online',sync);
+window.addEventListener('pageshow',sync);
+window.addEventListener('focus',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+setInterval(()=>{if(!document.hidden)sync();},60000);
+sync();
+})();
+
 </script></body></html>
