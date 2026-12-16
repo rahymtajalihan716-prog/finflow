@@ -1,0 +1,142 @@
+// FinFlow Beta 1.4 • Scriptable • Карта / KZT
+// Parameter: JSON text, a dictionary, TEST or SYNC. No secrets in the source.
+const host='https://gmecnafepjilgjacnzss.supabase.co';
+const key='finflowBeta13.'+host, fm=FileManager.local();
+const dir=fm.joinPath(fm.libraryDirectory(),'FinFlowBeta13');
+const path=name=>fm.joinPath(dir,name);
+const files=()=>fm.listContents(dir).filter(x=>x.endsWith('.json')).sort();
+const issues={pair:'Проверь ключ FinFlow',amount:'Проверь сумму',currency:'Проверь валюту',fields:'Проверь магазин и категорию',date:'Проверь дату',limit:'Лимит сервера',conflict:'Конфликт записи',input:'Проверь данные'};
+const id=()=>UUID.string().toLowerCase();
+async function send(cfg,row){
+ const r=new Request(host+'/rest/v1/rpc/ff_deliver');
+ r.method='POST';r.timeoutInterval=5;r.onRedirect=()=>null;
+ r.headers={'Content-Type':'application/json',apikey:cfg.pub};
+ r.body=JSON.stringify({p_token:cfg.token,p_event:row.id,p_data:row.data});
+ const reply=await r.loadJSON();
+ if(r.response.statusCode!==200)throw Error('http');
+ return reply;
+}
+async function inform(msg){
+ const a=new Alert();a.title='FinFlow Beta';a.message=msg;a.addAction('ОК');await a.presentAlert();
+}
+async function setup(){
+ const a=new Alert();a.title='FinFlow Beta · Карта';a.message='Вставь ключ из FinFlow Beta. Сумма, продавец, категория и дата поступят в проект организатора теста. Ключ сохранится в связке ключей.';
+ a.addSecureTextField('Личный ключ из FinFlow');
+ a.addAction('Проверить');a.addCancelAction('Отмена');
+ if(await a.presentAlert()<0)return 'Отменено';
+ const cfg={pub:'sb_publishable_FWShN4ycZA9cSd5DlFPVEw_Hv5r-R_9',token:a.textFieldValue(0).trim()};
+ if(!/^sb_publishable_[\w-]+$/.test(cfg.pub)||!/^([a-f0-9]{64})$/.test(cfg.token))return 'Вставь личный ключ целиком';
+ const probe={id:id(),data:{probe:true}};
+ try{if((await send(cfg,probe)).probe!==probe.id)return 'Ключ не принят';}
+ catch{return 'Связь не подтверждена. Проверь интернет, SQL и публичный ключ.';}
+ Keychain.set(key,JSON.stringify(cfg));return 'Подключено. Пробная запись не создавалась.';
+}
+// Two lines from Wallet. Capture the local date once, before any network request.
+function purchase(input){
+ if(Array.isArray(input)&&input.length===1)input=input[0];
+ if(typeof input!=='string')return input;
+ const text=input.trim();
+ if(text==='SYNC'||text==='TEST'||text.startsWith('{'))return text;
+ const [amount,merchant,...category]=input.replace(/\r\n?/g,'\n').split('\n');
+ if(!amount.trim()||!/[0-9]/.test(amount))throw Error('amount');
+ const now=new Date(),pad=n=>String(n).padStart(2,'0');
+ return {amount:amount.trim(),merchant:merchant?.trim()||'Apple Pay',category:category.join(' ').trim()||'📦 Другое',currency:'KZT',date:[now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join('-')};
+}
+function enqueue(input){
+ const uuid=id(),name=Date.now()+'-'+uuid+'.json';
+ const raw=JSON.stringify({id:uuid,input});
+ fm.writeString(path(name),raw);
+ if(fm.readString(path(name))!==raw)throw Error('disk');
+ return name;
+}
+function unpack(row){
+ if(row.input==='TEST')return {probe:true};
+ const obj=typeof row.input==='string'?JSON.parse(row.input):row.input;
+ if(!obj||typeof obj!=='object'||!obj.amount||!obj.category||!obj.date||!obj.currency)throw Error('data');
+ return {amount:obj.amount,merchant:obj.merchant||'Apple Pay',currency:obj.currency,category:obj.category,date:obj.date};
+}
+async function sync(newest){
+ const start=Date.now(),list=files();
+ if(!list.length)return 'Очередь пуста';
+ if(!Keychain.contains(key))return 'Открой Scriptable для настройки. В очереди '+list.length;
+ const cfg=JSON.parse(Keychain.get(key));
+ let sent=0,probe=false,reason='';
+ if(newest)list.sort((a,b)=>Number(b===newest)-Number(a===newest));
+ for(const name of list){
+  if(Date.now()-start>8000)break;
+  if(!fm.fileExists(path(name)))continue;
+  let row,data;
+  try{row=JSON.parse(fm.readString(path(name)));data=unpack(row);}
+  catch{reason='Проверь данные в Scriptable';continue;}
+  let res;
+  try{res=await send(cfg,{id:row.id,data});}
+  catch{reason='Нет подтверждения сервера';break;}
+  if(!res||(data.probe?res.probe:res.ack)!==row.id){
+   reason=issues[res?.error]||'Нет подтверждения';
+   if(['pair','limit'].includes(res?.error))break;
+   continue;
+  }
+  if(fm.fileExists(path(name)))fm.remove(path(name));
+  if(data.probe)probe=true;else sent++;
+ }
+ const n=files().length;
+ return [sent?'Сервер подтвердил покупок — '+sent:'',probe?'Тест пройден':'',n?('В очереди — '+n):'Очередь пуста',n?reason:''].filter(Boolean).join('. ');
+}
+async function manage(){
+ if(!Keychain.contains(key)&&!files().length)return setup();
+ const a=new Alert();a.title='FinFlow Beta · на iPhone';a.message='В очереди — '+files().length;
+ for(const x of ['Отправить сейчас','Тест без расхода','Проверить очередь','Настроить ключи'])a.addAction(x);
+ a.addCancelAction('Закрыть');const k=await a.presentAlert();
+ if(k===0)return sync();
+ if(k===1)return sync(enqueue('TEST'));
+ if(k===3){
+  if(files().length){
+   const b=new Alert();b.title='Проверь счёт';b.message='Все ожидающие записи уйдут по новому ключу. Продолжай только для того же профиля и счёта Карта.';
+   b.addAction('Это тот же счёт');b.addCancelAction('Отмена');if(await b.presentAlert()<0)return '';
+  }
+  return setup();
+ }
+ if(k===2){
+  for(const name of files()){
+   if(!fm.fileExists(path(name)))continue;
+   const b=new Alert();b.title='Ожидает отправки';
+   let row;
+   try{row=JSON.parse(fm.readString(path(name)));b.message=String(typeof row.input==='string'?row.input:JSON.stringify(row.input)).slice(0,600);}
+   catch{b.message='Не удалось прочитать запись';}
+   b.addAction('Дальше');b.addDestructiveAction('Удалить вручную');b.addCancelAction('Закрыть');
+   const pick=await b.presentAlert();if(pick<0)break;
+   if(pick===1){
+    const c=new Alert();c.title='Удалить с телефона?';c.message='Сначала сверь историю. Повторной отправки этой записи не будет.';
+    c.addDestructiveAction('Удалить');c.addCancelAction('Отмена');
+    if(await c.presentAlert()===0&&fm.fileExists(path(name)))fm.remove(path(name));
+   }
+  }
+ }
+ return '';
+}
+async function run(){
+ const widget=config.runsInWidget;
+ const param=widget?'SYNC':args.shortcutParameter;
+ const manual=config.runsInApp&&(param==null||param==='')&&!widget;
+ let msg='',fresh,quiet=false;
+ try{
+  if(!fm.fileExists(dir))fm.createDirectory(dir,true);
+  if(manual)msg=await manage();
+  else{
+   if(param==null||param==='')throw Error('empty');
+   const data=purchase(param);if(data!=='SYNC')fresh=enqueue(data);
+   quiet=!fresh&&!files().length;
+   msg=await sync(fresh);
+  }
+ }catch(e){msg=e.message==='amount'?'Нет суммы Wallet. Проверь первую строку':fresh?'Сохранено на iPhone. Проверь очередь':'Ошибка. Проверь локальную очередь в Scriptable';}
+ if(widget){
+  const w=new ListWidget();w.addText('FinFlow Beta');w.addSpacer(7);w.addText(msg);w.refreshAfterDate=new Date(Date.now()+15*60000);Script.setWidget(w);
+ }
+ if(manual&&msg)await inform(msg);
+ if(!widget&&!manual)Script.setShortcutOutput(msg);
+ if(!manual&&!quiet&&msg&&(!widget||msg.includes('Сервер подтвердил')||msg.includes('Тест пройден'))){
+  try{const n=new Notification();n.title='FinFlow Beta';n.body=msg;await n.schedule();}catch{}
+ }
+}
+await run();
+Script.complete();

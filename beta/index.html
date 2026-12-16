@@ -1,0 +1,734 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f2f2f7"><title>FinFlow Beta</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="../icon-192.png"><style>
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#17171a;--muted:#72727b;--line:#e8e8ed;--blue:#007aff;--green:#16834a;--red:#d33b49}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+main{max-width:480px;margin:auto;padding: max(24px,env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:34px;letter-spacing:-1.7px;margin:0}
+h2{font-size:21px;letter-spacing:-.5px;margin:24px 0 12px}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border-radius:24px;padding:20px;margin-bottom:12px}
+.balance{background:linear-gradient(145deg,#132d61,#007aff);color:#fff}
+.balance .muted{color:#c9dcff}
+.big{font-size:clamp(30px,8vw,43px);font-weight:750;letter-spacing:-1.5px;margin:10px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .card{padding:15px;min-width:0}
+.amount{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.green{color:var(--green)}
+.red{color:var(--red)}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:13px;padding:12px 16px;background:var(--blue);color:white;font-weight:650}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #64aaff;outline-offset:2px}
+.plain{background:transparent;color:var(--blue);padding:8px}
+.wide{width:100%;padding:16px;font-size:17px}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px}
+input,select{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:12px;min-height:46px}
+dialog{border:0;border-radius:24px;background:var(--card);color:var(--text);padding:22px;width:min(440px,calc(100% - 24px));max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#0006}
+.sheethead,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheethead h2{margin:0}
+.switch{display:flex;background:var(--bg);padding:4px;border-radius:14px;gap:4px;margin:14px 0}
+.switch button{flex:1;background:transparent;color:var(--muted);padding:10px}
+.switch button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 4px #0002}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.item{flex:1;min-width:0;overflow-wrap:anywhere}
+.icon{font-size:23px;background:var(--bg);border-radius:13px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.right{text-align:right;font-weight:650;overflow-wrap:anywhere}
+.bar{height:7px;background:var(--bg);border-radius:20px;overflow:hidden;margin-top:8px}
+.bar span{display:block;height:100%;border-radius:20px}
+.stat{margin:13px 0}
+.stat:first-child{margin-top:0}
+.stat:last-child{margin-bottom:0}
+.empty{text-align:center;padding:22px 4px;color:var(--muted)}
+.linkrow{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.edit{font-size:13px;padding:5px 0 0}
+.danger{color:var(--red)}
+#error,#saveWarning{color:var(--red);font-size:13px;margin:8px 0}
+.month{width:auto;max-width:165px;padding:7px;font-size:13px;min-height:32px}
+.footer{text-align:center;margin-top:25px;font-size:12px;color:var(--muted)}
+@media(prefers-color-scheme:dark){:root{--bg:#101012;--card:#202024;--text:#f5f5f7;--muted:#aaaab2;--line:#343438;--blue:#409cff;--green:#55d68a;--red:#ff7580}
+.balance{background:linear-gradient(145deg,#142b53,#1356ab)}
+button:not(.plain):not(.switch button){color:#fff}
+}
+
+[hidden]{display:none!important}
+.accounts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.account{border-radius:20px;padding:14px;color:white;min-width:0;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:#46556e}
+.account.kaspi{background:linear-gradient(145deg,#a92332,#e53c43)}
+.account.halyk{background:linear-gradient(145deg,#00624b,#008568)}
+.account.cash{background:linear-gradient(145deg,#316248,#43895e)}
+.account.savings{background:linear-gradient(145deg,#354b9b,#6379c8)}
+.account .amount{font-size:clamp(16px,4.5vw,22px)}
+.account .name{overflow-wrap:anywhere;font-size:14px;font-weight:650}
+.account button{color:white!important;font-size:12px;padding:2px 0;background:transparent;text-align:left;align-self:flex-start;text-decoration:underline}
+.actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}.actions button{min-height:32px;padding:5px 0}
+.secondary{background:var(--card);color:var(--blue);border:1px solid var(--line)}
+@media(prefers-color-scheme:dark){button.secondary{color:var(--blue)!important}}
+.switch button{font-size:14px;padding:10px 5px}.accountTitle{margin-bottom:10px}.accountTitle h2{margin:0}.accountTitle button{font-size:14px}
+#accountError{color:var(--red);font-size:13px;margin:8px 0}.hint{margin:5px 0 12px;line-height:1.4}.transfer{color:var(--blue)}
+
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #00000008}
+.tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent!important;color:var(--muted)!important;font-size:11px;padding:7px 2px;min-height:54px;font-weight:600}
+.tabbar button[aria-current=page]{color:var(--blue)!important;background:var(--bg)!important}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.page>h2:first-child{margin-top:4px}.sectionTitle{font-size:26px;letter-spacing:-.8px;margin:4px 0 18px}.ring{width:min(215px,75%);aspect-ratio:1;margin:6px auto 26px;border-radius:50%;display:grid;place-items:center}.ringCenter{width:74%;height:74%;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:8px}.ringCenter strong{font-size:clamp(16px,5vw,24px);overflow-wrap:anywhere;max-width:100%}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;flex:none}.statlabel{display:flex;align-items:center;min-width:0;overflow-wrap:anywhere}.goal .bar{height:10px;margin:12px 0}.goal .bar span{background:var(--blue)}.goal .row{padding:0;border:0}.goal h3{margin:0;font-size:19px;overflow-wrap:anywhere}.goal .actions{margin-top:10px;justify-content:space-between}.goal .amount{margin-top:12px}.goal .progress{font-size:13px;color:var(--blue);font-weight:700;white-space:nowrap}.goal .completed{color:var(--green)}.goalError{color:var(--red);font-size:13px;margin:8px 0}.summaryline{display:flex;justify-content:space-between;gap:8px;margin-top:12px}.summaryline strong{overflow-wrap:anywhere}.goal .plain{padding:8px 0}.subtle{font-size:14px;line-height:1.5}.stat .linkrow{align-items:flex-start}.stat .linkrow strong{text-align:right;flex-shrink:0}.tabbar button:focus-visible{outline-offset:-3px}
+
+:root[data-theme=light]{color-scheme:light;--bg:#f2f2f7;--card:#fff;--text:#17171a;--muted:#72727b;--line:#e8e8ed;--blue:#007aff;--green:#16834a;--red:#d33b49}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101012;--card:#202024;--text:#f5f5f7;--muted:#aaaab2;--line:#343438;--blue:#409cff;--green:#55d68a;--red:#ff7580}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0}.calendar button{background:var(--bg);color:var(--text)!important;padding:6px 1px;min-height:48px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px}.calendar button[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:-2px}.calendar small{font-size:9px;color:var(--red);max-width:100%;overflow:hidden;text-overflow:ellipsis}.calendar .weekday{text-align:center;font-size:11px;color:var(--muted);padding:5px 0}.plannerCard h3{font-size:17px;margin:0 0 8px;overflow-wrap:anywhere}.plannerCard .bar span{background:var(--blue)}.plannerCard .bar.over span{background:var(--red)}.plannerCard .actions{justify-content:flex-end;margin-top:6px}.plannerCard .actions button{padding:8px}.plannerCard .row{border:0;padding:0}.settingsActions{display:grid;gap:10px}.tabbar button{max-width:100px}.tabbar button svg{width:22px;height:22px}.plannerCard .muted{line-height:1.5}.plannerCard .amount{margin:8px 0}.plannerCard .secondary{color:var(--blue)!important}.formError{color:var(--red);font-size:13px;margin:8px 0}.calendar button:focus-visible{outline:2px solid var(--blue)}
+
+/* FinFlow 0.5: quiet, Wallet-inspired interface */
+:root{--blue:#1767e8} :root[data-theme=light]{--blue:#1767e8;--bg:#f5f5f7;--text:#15161a;--line:#e9e9ee} :root[data-theme=dark]{--blue:#79aaff}
+main{max-width:520px;padding-left:20px;padding-right:20px} header{margin-bottom:24px} header .muted{font-size:10px;letter-spacing:2px;font-weight:700} h1{font-size:38px;letter-spacing:-2px} h2{font-size:22px} .card{border-radius:23px;box-shadow:0 2px 12px #00000006;border:1px solid var(--line)} .balance{background:linear-gradient(132deg,#202735,#101318 65%,#39485c);border:0;min-height:178px;padding:24px;box-shadow:0 12px 24px #10182722;position:relative;overflow:hidden} .balance:after{content:'';position:absolute;width:210px;height:210px;border:1px solid #ffffff19;border-radius:50%;right:-70px;top:-88px;pointer-events:none;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06} .balance .muted{color:#d2dae6} .big{font-size:clamp(34px,9vw,46px);font-weight:680;letter-spacing:-2px;font-variant-numeric:tabular-nums} .grid .card{padding:16px} .amount{font-variant-numeric:tabular-nums} button{border-radius:15px} .tabbar{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)} .tabbar button[aria-current=page]{border-radius:14px} .account{border-radius:22px;box-shadow:0 5px 14px #00000012} .icon{border-radius:15px} .bankPanel{margin-top:14px;display:flex;align-items:center;gap:12px} .bankPanel .item strong{display:block;margin-bottom:4px} .bankPanel .plain{white-space:nowrap} textarea{font:inherit;width:100%;min-height:120px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px} .importRow{padding:12px 0;border-bottom:1px solid var(--line)} .importRow label{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--text)} .importRow input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--blue)} .importRow select{margin-top:6px;font-size:14px;min-height:40px} #importDialog{width:min(500px,calc(100% - 24px))} #importStatus,#merchantHint{line-height:1.4} .bankLabel{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+
+.walletPanel{margin-top:0}.walletPanel .icon{background:#17191e;color:#fff;font-size:24px}.walletPanel .item{min-width:0}.walletPanel .plain{white-space:nowrap;flex-shrink:0}.walletInfo{padding:12px;background:var(--bg);border-radius:14px;margin:10px 0;line-height:1.5}.walletInfo summary{font-weight:650;cursor:pointer}.walletInfo pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.walletInfo p{font-size:13px}.walletPanel button{min-height:44px} #walletDialog textarea{min-height:100px} #walletDialog .secondary{margin-top:8px} #walletDialog .hint{overflow-wrap:anywhere}
+#autoReport{border:1px solid var(--blue);line-height:1.5;overflow-wrap:anywhere}#autoReport strong{display:block}#autoReport button{margin:8px 12px 0 0}#autoInfo{color:var(--blue)}#autoLink[hidden],#autoReport[hidden],#autoOff[hidden]{display:none}.walletInfo p{line-height:1.45}input[type=date]{min-width:0;max-width:100%}#syncDialog [hidden]{display:none!important}#syncDialog input,#syncDialog select{display:block;width:100%;min-width:0}#syncDialog button.wide{margin:15px 0}#syncDialog{overflow-wrap:anywhere}#syncMsg{color:var(--blue)}#syncDialog label{margin-top:12px;display:block}#syncDialog{max-height:88dvh;overflow:auto}#syncDialog details{padding:14px 0;border-bottom:1px solid var(--line);line-height:1.45}#syncDialog summary{font-weight:650;cursor:pointer}#syncDialog a{color:var(--blue);display:block;margin:12px 0}#syncDialog li{margin:10px 0}#syncDialog ol{padding-left:22px}#syncUser{overflow-wrap:anywhere}#syncMsg{font-weight:600}#startBeta{margin-bottom:18px}#syncDialog .hint{font-size:14px}#syncDialog textarea{width:100%;height:110px}#syncDialog button{white-space:normal}#syncDialog{width:min(450px,calc(100% - 22px));padding:20px;line-height:1.42;overscroll-behavior:contain}#syncDialog h2{margin:3px 0 14px;font-size:24px}#syncDialog p{margin:12px 0;font-size:15px}#syncDialog .fflink,#syncDialog .wide{display:block;width:100%;text-align:center;padding:13px 10px;border-radius:14px;line-height:1.3;font-size:16px;font-weight:650;text-decoration:none;margin:12px 0}#syncDialog .fflink{background:color-mix(in srgb,var(--blue) 11%,transparent);color:var(--blue)}.ffprogress{display:flex;gap:6px;margin:14px 0 18px}.ffprogress i{height:5px;border-radius:8px;flex:1}#stepLabel{letter-spacing:1.5px;font-size:11px;font-weight:750;color:var(--blue)}.ffnote,.ffsample{background:var(--bg);border-radius:15px;padding:13px;font-size:14px}.ffsample span{display:table;border-radius:6px;background:var(--card);color:var(--blue);margin:6px 0;padding:3px 9px}#copied14,#syncMsg{color:var(--blue);overflow-wrap:anywhere}#syncDialog details{font-size:15px}#syncDialog summary{font-size:16px}#syncDialog .plain{min-height:42px}#syncDialog input,#syncDialog select{min-width:0;max-width:100%}#syncDialog #syncMsg:empty{display:none}#syncDialog #prev14{padding-left:0}#syncDialog .sheethead{gap:4px}#syncDialog .sheethead b{font-size:15px}#syncDialog [hidden]{display:none!important}</style></head>
+<body><main>
+<header><div><div class="muted">ТЕСТОВАЯ ВЕРСИЯ · 1.4</div><h1>FinFlow<span style="color:var(--blue)">.</span></h1></div><button class="plain" id="export">CSV ↓</button></header><button id="startBeta" class="wide">Подключить Apple Pay</button>
+<div class="card" id="autoReport" role="status" hidden></div><div id="saveWarning" role="alert" hidden></div>
+<div class="page" id="pageHome"><section class="card balance"><div class="muted">Общий баланс</div><div class="big" id="balance">0 ₸</div><div class="muted">На всех счетах</div></section>
+<div class="linkrow"><h2>За месяц</h2><input type="month" class="month" id="month" aria-label="Выбрать месяц"></div>
+<div class="grid"><section class="card"><div class="muted">↙ Доходы</div><div class="amount green" id="income">0 ₸</div></section><section class="card"><div class="muted">↗ Расходы</div><div class="amount red" id="expense">0 ₸</div></section></div>
+<button class="wide" id="add">＋ Добавить операцию</button>
+<button class="wide secondary" id="transfer" style="margin-top:8px">⇄ Перевести между счетами</button>
+<section class="card bankPanel"><div class="icon" aria-hidden="true">⇩</div><div class="item"><div class="bankLabel">Банки · локальный импорт</div><strong>Импорт операций</strong><div class="muted">PDF / CSV · Автокатегории</div></div><button class="plain" id="bankImport" type="button">Открыть</button></section><section class="card bankPanel"><div class="icon">↻</div><div class="item"><div class="bankLabel">Apple Pay · без Safari</div><strong>Синхронизация</strong><div id="syncLine" class="muted" role="status">Не подключена</div></div><button class="plain" id="syncOpen">Открыть</button></section>
+<dialog id="syncDialog" aria-labelledby="wizardTitle">
+<div class="sheethead"><b>FinFlow · Apple Pay</b><button id="syncClose" class="plain">Закрыть</button></div>
+<div class="ffprogress" aria-hidden="true"><i id="bar1"></i><i id="bar2"></i><i id="bar3"></i></div>
+<div id="stepLabel"></div><h2 id="wizardTitle" tabindex="-1"></h2>
+<div id="stage1">
+<p>Начни с теста без оплаты. Для покупок в тенге понадобится бесплатное приложение Scriptable.</p>
+<div class="ffnote">В Safari выбери «Поделиться» → «На экран Домой». Открой новую иконку FinFlow Beta и продолжи в ней.</div>
+<a class="fflink" href="https://apps.apple.com/app/id1405459188" target="_blank" rel="noopener noreferrer">Установить Scriptable ↗</a>
+<a class="fflink" href="./FinFlow-Beta.scriptable" download>Скачать FinFlow Beta ↓</a>
+<p>В «Файлах» открой загрузку → «Поделиться» → Scriptable. Сохрани скрипт под именем <b>FinFlow Beta</b>. Вернись сюда.</p>
+<details><summary>Файл не открывается?</summary><button class="plain" id="codeCopy">Скопировать код</button><p id="copyNote" role="status"></p><textarea readonly hidden id="codeText"></textarea>В Scriptable нажми «+», вставь код, назови скрипт FinFlow Beta и сохрани.</details>
+<button class="wide" id="installed14">Скрипт установлен →</button>
+</div>
+<div id="stage2" hidden>
+<div id="syncLogin">
+<p>Войди с тестовой почтой и паролем от организатора. Банковские данные не нужны.</p>
+<div class="ffnote">Администратор проекта видит почту и отправленные покупки. Для проверки пользуйся вымышленными данными. Локальная история остаётся после выхода, поэтому используй один профиль на устройстве.</div>
+<form id="syncForm"><label for="syncEmail">Почта</label><input id="syncEmail" type="email" required autocomplete="username" autocapitalize="none">
+<label for="syncPass">Пароль FinFlow Beta</label><input id="syncPass" type="password" required autocomplete="current-password"><button class="wide">Войти</button></form></div>
+<div id="syncActive" hidden><strong id="syncUser"></strong>
+<div id="pairArea">
+<label for="syncAccount">Счёт для одной карты в тенге</label><select id="syncAccount"></select>
+<p class="ffnote">Сумма, магазин, категория и дата будут передаваться в Supabase организатора теста. Выбирай только свой тестовый счёт.</p>
+<button id="syncPair" class="wide">Создать личный ключ</button>
+</div>
+<div id="syncSetup" hidden>
+<p>Скопируй ключ и вставь в поле скрипта. Не отправляй его другим людям. После проверки замени содержимое буфера обмена.</p>
+<input aria-label="Личный ключ" type="password" readonly id="syncToken">
+<button class="wide" id="syncCopy">Скопировать ключ</button><div id="copied14" role="status"></div></div>
+<div id="testArea" hidden>
+<a class="fflink" href="scriptable:///run/FinFlow%20Beta">Открыть FinFlow Beta в Scriptable ↗</a>
+<p>Нажми «Проверить». Если открылось меню, при смене ключа выбери «Настроить ключи». После подключения открой скрипт ещё раз и выбери «Тест без расхода».</p>
+<button id="tested14" class="wide">Я вижу «Тест пройден» →</button>
+<details><summary>Ключ потерялся или не подходит?</summary>Новый ключ отключит прежний. Убедись, что очередь пуста и выбран тот же счёт.<button id="replace14" class="plain">Вернуться к выбору счёта</button></details></div>
+</div></div>
+<div id="stage3" hidden>
+<p>Только для карты в тенге. Включай передачу покупок, если согласен делиться ими с организатором. Можно закончить на тесте без оплаты.</p>
+<a id="buyInstall" class="fflink" hidden target="_blank" rel="noopener noreferrer">Добавить команду покупки ↗</a>
+<a id="retryInstall" class="fflink" hidden target="_blank" rel="noopener noreferrer">Добавить команду повтора ↗</a>
+<details open><summary>Покупки из Wallet</summary>
+<ol><li>В «Командах» открой «Автоматизация» → «+» → «Транзакция». Выбери одну карту. Не дублируй автоматизацию для этой карты.</li>
+<li>Добавь «Текст». Вставь переменную «Транзакция», нажми на неё и выбери «Сумма». На новой строке повтори для «Продавец».</li></ol>
+<div class="ffsample"><small>Две переменные на отдельных строках</small><span>Сумма</span><span>Продавец</span></div>
+<p id="buyFast" hidden>Если добавил готовую команду покупки, поставь «Запустить быструю команду» → «FinFlow Beta покупка». Раскрой стрелку, передай переменную «Текст» на вход и сохрани. Второе действие отправки не добавляй.</p>
+<p id="manual14">После текста добавь Scriptable → Run Script → FinFlow Beta. Раскрой стрелку, выбери Input Type → Text → «Добавить новый объект» → «Выбрать переменную» → жёлтый «Текст» из предыдущего блока. Выключи три переключателя действия и сохрани.</p>
+<p>Категория по умолчанию «Другое». Её можно изменить в истории. Чтобы выбирать при оплате, перед текстом добавь «Список» с категориями и «Выбрать из списка». Третьей строкой текста вставь переменную «Выбранный объект». Дата берётся с телефона при запуске.</p></details>
+<details><summary>Повтор при подключении к Wi-Fi</summary><p>«Автоматизация» → «+» → Wi-Fi → «Любая сеть» → «Подключена». Отключи подтверждение перед запуском.</p><p id="retryFast" hidden>Если добавил команду повтора, выбери «Запустить быструю команду» → «FinFlow Beta повтор» и сохрани.</p><p id="retryManual">Добавь Run Script → FinFlow Beta → Input Type → Text → один объект с текстом SYNC. Выключи три переключателя действия и сохрани.</p></details>
+<details><summary>Повтор через 4G и 5G</summary><p>Добавь виджет Scriptable. Удерживай его → «Изменить виджет» → Script → FinFlow Beta. Оставь Parameter пустым. Расписание обновлений выбирает iOS. Для ручного повтора открой скрипт → «Отправить сейчас».</p></details>
+<a class="fflink" href="shortcuts://">Открыть «Команды» ↗</a>
+<p class="ffnote">FinFlow не видит настройки iOS. После обычной покупки проверь уведомление и историю. Если покупка в очереди, не добавляй её вручную.</p>
+<button class="wide" id="finish14">Закрыть мастер</button></div>
+<p role="status" id="syncMsg"></p>
+<button class="plain" id="prev14">← Назад</button>
+<div id="manage14" hidden><button id="syncNow" class="wide secondary">Обновить расходы</button>
+<details><summary>Управление доступом</summary><p>Выход сохраняет местную историю и не отключает скрипт. Изменения на телефоне не меняют историю на сервере.</p><button class="plain" id="syncRevoke">Отозвать ключ</button> <button class="plain" id="syncLogout">Выйти</button></details></div>
+</dialog>
+<section hidden class="card bankPanel walletPanel"><div class="icon" aria-hidden="true"></div><div class="item"><div class="bankLabel">Apple Pay · через Команды</div><strong>Добавить покупку</strong><div class="muted">Прежний способ через Safari</div></div><button class="plain" id="walletOpen" type="button">Открыть</button></section><h2>История операций</h2><section class="card" id="history"></section></div>
+<div class="page" id="pageAccounts" hidden><div class="linkrow accountTitle"><h2 class="sectionTitle">Мои счета</h2><button class="plain" id="addAccount">＋ Счёт</button></div><section class="accounts" id="accounts"></section><button class="wide secondary" id="accountTransfer">⇄ Перевести между счетами</button><p class="muted subtle">Счета ведутся вручную. Переводы между ними не считаются расходом или доходом.</p></div>
+<div class="page" id="pageAnalytics" hidden><div class="linkrow"><h2 class="sectionTitle">Аналитика</h2><input type="month" class="month" id="analyticsMonth" aria-label="Месяц аналитики"></div><div class="grid"><section class="card"><div class="muted">Доходы</div><div id="analyticsIncome" class="amount green">0 ₸</div></section><section class="card"><div class="muted">Расходы</div><div id="analyticsExpense" class="amount red">0 ₸</div></section></div><section class="card"><div class="summaryline"><span>Разница за месяц</span><strong id="netMonth">0 ₸</strong></div></section><h2>Куда уходят деньги</h2><section class="card" id="stats"></section></div>
+<div class="page" id="pageGoals" hidden><div class="linkrow"><h2 class="sectionTitle">Мои цели</h2><button class="plain" id="addGoal">＋ Цель</button></div><section class="card balance"><div class="muted">Отмечено в накоплениях</div><div class="big" id="goalTotal">0 ₸</div><div class="muted" id="goalTargetTotal"></div></section><p class="muted subtle">Цели — отдельный ручной учёт накоплений. Они не меняют баланс счетов. Переводы денег отмечай в разделе «Счета».</p><section id="goals"></section></div>
+<div class="page" id="pagePlan" hidden><h2 class="sectionTitle">Планирование</h2><div class="linkrow"><h2>Календарь</h2><input type="month" class="month" id="planMonth" aria-label="Месяц планирования"></div><section class="card"><div id="calendar" class="calendar"></div><div id="dayDetail"></div></section><div class="linkrow"><h2>Бюджеты</h2><button type="button" class="plain" id="addBudget">＋ Лимит</button></div><section id="budgets"></section><div class="linkrow"><h2>Подписки</h2><button type="button" class="plain" id="addSub">＋ Подписка</button></div><section class="card"><div class="muted">Запланировано в месяц</div><div class="amount" id="subTotal">0 ₸</div><p class="muted hint">Платежи не списываются автоматически. Отмечай их после фактической оплаты.</p></section><section id="subs"></section><h2>Настройки</h2><section class="card settingsActions"><label for="themeSelect">Оформление</label><select id="themeSelect"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select><button type="button" class="wide secondary" id="backupExport">Скачать резервную копию</button><button type="button" class="wide secondary" id="backupImport">Восстановить из файла</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted hint">Копия содержит все финансовые данные. Храни её в безопасном месте. Восстановление заменяет текущие данные, а не объединяет их.</p><div class="formError" id="backupStatus" role="status"></div></section></div>
+<div class="footer">FinFlow · 1.4 · Beta</div>
+</main>
+<nav class="tabbar" aria-label="Разделы приложения">
+<button type="button" data-page="Home" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
+<button type="button" data-page="Accounts"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>Счета</button>
+<button type="button" data-page="Analytics"><svg viewBox="0 0 24 24"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M15 3.5A8 8 0 0 1 20.5 9H15z"/></svg>Аналитика</button>
+<button type="button" data-page="Goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Цели</button>
+<button type="button" data-page="Plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h1M15 14h1M8 17h1"/></svg>План</button></nav>
+<dialog id="dialog"><form id="form">
+<div class="sheethead"><h2 id="formTitle">Новая операция</h2><button class="plain" type="button" id="cancel">Закрыть</button></div>
+<div class="switch"><button type="button" id="out">Расход</button><button type="button" id="in">Доход</button><button type="button" id="move">Перевод</button></div>
+<label for="sum">Сумма, ₸</label><input id="sum" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" placeholder="0" required>
+<label for="account" id="accountLabel">Счёт</label><select id="account" required></select>
+<div id="toFields" hidden><label for="toAccount">На счёт</label><select id="toAccount"></select></div>
+<div id="categoryFields"><label for="merchant">Магазин / получатель (необязательно)</label><input id="merchant" maxlength="120" placeholder="Например, Magnum"><p id="merchantHint" class="muted hint"></p><label for="category">Категория</label><select id="category"></select></div>
+<label for="date">Дата</label><input type="date" id="date" required>
+<label for="note">Комментарий (необязательно)</label><input id="note" maxlength="120" placeholder="Например, обед">
+<div id="error" role="alert"></div><button class="wide" type="submit">Сохранить</button><button type="button" id="remove" class="plain danger wide" hidden>Удалить операцию</button>
+</form></dialog>
+<dialog id="accountDialog"><form id="accountForm">
+<div class="sheethead"><h2 id="accountFormTitle">Новый счёт</h2><button class="plain" type="button" id="accountCancel">Закрыть</button></div>
+<label for="accountName">Название</label><input id="accountName" maxlength="40" required placeholder="Например, депозит">
+<label for="opening">Начальный баланс, ₸</label><input id="opening" type="number" inputmode="decimal" min="-999999999" max="999999999" step="0.01" required value="0">
+<p class="muted hint">Это сумма до внесённых операций. Изменение начального баланса не считается доходом или расходом.</p>
+<div id="accountError" role="alert"></div><button type="submit" class="wide">Сохранить</button>
+</form></dialog>
+<dialog id="goalDialog"><form id="goalForm"><div class="sheethead"><h2 id="goalFormTitle">Новая цель</h2><button class="plain" type="button" id="goalCancel">Закрыть</button></div><label for="goalName">Название цели</label><input id="goalName" maxlength="60" required placeholder="Например, путешествие"><label for="goalTarget">Нужно накопить, ₸</label><input id="goalTarget" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" required><label for="goalSaved">Уже накоплено, ₸</label><input id="goalSaved" type="number" inputmode="decimal" min="0" max="999999999" step="0.01" required value="0"><div class="goalError" id="goalError" role="alert"></div><button type="submit" class="wide">Сохранить</button><button type="button" id="goalRemove" class="plain danger wide" hidden>Удалить цель</button></form></dialog>
+<dialog id="contributionDialog"><form id="contributionForm"><div class="sheethead"><h2>Пополнить цель</h2><button class="plain" type="button" id="contributionCancel">Закрыть</button></div><p id="contributionName"></p><label for="contributionAmount">Сумма, ₸</label><input id="contributionAmount" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" required><p class="muted hint">Меняет только прогресс цели, не баланс счетов.</p><div class="goalError" id="contributionError" role="alert"></div><button class="wide" type="submit">Пополнить</button></form></dialog>
+<dialog id="budgetDialog"><form id="budgetForm"><div class="sheethead"><h2>Лимит расходов</h2><button type="button" class="plain" id="budgetCancel">Закрыть</button></div><label for="budgetCategory">Категория</label><select id="budgetCategory" required></select><label for="budgetAmount">Лимит, ₸</label><input type="number" id="budgetAmount" min="0.01" max="999999999" step="0.01" required><div class="formError" id="budgetError"></div><button type="submit" class="wide">Сохранить</button><button type="button" id="budgetRemove" class="plain danger wide" hidden>Удалить лимит</button></form></dialog>
+<dialog id="subDialog"><form id="subForm"><div class="sheethead"><h2>Подписка</h2><button type="button" class="plain" id="subCancel">Закрыть</button></div><label for="subName">Название</label><input id="subName" maxlength="60" required><label for="subAmount">Сумма в месяц, ₸</label><input type="number" id="subAmount" min="0.01" max="999999999" step="0.01" required><label for="subAccount">Счёт оплаты</label><select id="subAccount" required></select><label for="subDue">Следующая дата оплаты</label><input type="date" id="subDue" required><div class="formError" id="subError"></div><button type="submit" class="wide">Сохранить</button><button type="button" id="subRemove" class="plain danger wide" hidden>Удалить подписку</button></form></dialog>
+<dialog id="importDialog"><div class="sheethead"><h2>Импорт операций</h2><button class="plain" type="button" id="importClose">Закрыть</button></div><p class="muted hint">Прямое подключение банков пока недоступно. Выбери PDF-выписку (первый поддерживаемый формат — Kaspi Gold), CSV или TXT. Файл обрабатывается на устройстве, без отправки в банк или на сервер. Перед сохранением сверь операции и начальный баланс счёта.</p><label for="importAccount">Счёт</label><select id="importAccount"></select><label for="bankFile">PDF, CSV или TXT</label><input id="bankFile" type="file" accept=".pdf,.csv,.txt,application/pdf,text/plain,text/csv"><p class="muted hint" id="pdfInfo" role="status"></p><label for="bankText">Текст операций</label><textarea id="bankText" placeholder="2026-12-16; -4500; Magnum&#10;2026-12-16; -1250; Yandex Go"></textarea><p class="muted hint">Формат: дата; сумма со знаком; магазин. Можно вставить строки вида 16.12.26 − 4 500,00 ₸ Покупка Magnum. Переводы и неоднозначные строки проверь отдельно.</p><button class="wide secondary" id="importPreview" type="button">Распознать</button><p class="muted" id="importStatus" role="status"></p><div id="importList"></div><button class="wide" id="importSave" type="button" disabled>Добавить выбранные</button></dialog><dialog id="walletDialog"><form id="walletForm"><div class="sheethead"><h2>Apple Pay</h2><button class="plain" type="button" id="walletClose">Закрыть</button></div><details class="walletInfo" id="autoSetup" open><summary>Автозапись из «Команд»</summary>
+<p>Настраивай в обычной вкладке браузера, в котором открываются ссылки. Проверь, что здесь видна твоя история. У иконки на экране «Домой» может быть отдельная база.</p>
+<label for="autoAccount">Счёт для одной карты в тенге</label><select id="autoAccount"></select>
+<p id="autoInfo" role="status"></p>
+<button type="button" class="wide" id="autoOn">Включить и скопировать ссылку</button><input readonly hidden id="autoLink" aria-label="Начало ссылки">
+<button type="button" class="plain" id="autoOff">Отключить автозапись</button>
+<p>В «Командах» после текста покупки добавь кодирование Base64 без переносов. В новом блоке «Текст» вставь начало ссылки и сразу за точкой переменную Base64. Затем добавь «Открыть URL-адреса».</p>
+<p>Ссылка личная. Не делись ею. Данные после # может сохранить браузер в истории. FinFlow убирает их из адреса при открытии. Расход записывается без подтверждения. Сверяй списания с банком.</p></details>
+<h3>Ручной импорт</h3><label for="walletText">Данные покупки</label><textarea id="walletText" placeholder='{"amount":4850,"merchant":"Magnum","currency":"KZT","date":"2026-12-16"}'></textarea><button class="wide secondary" type="button" id="walletFileButton">Открыть файл JSON</button><input type="file" id="walletFile" accept=".json,.txt,application/json,text/plain" hidden><button class="wide secondary" type="button" id="walletExample">Подставить тестовый пример</button><button class="wide" type="submit" style="margin-top:12px">Проверить покупку</button><p id="walletStatus" class="formError" role="status"></p></form></dialog>
+<script src="./links.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const key = 'finflow.beta13.state.v2', legacyKey = 'finflow.beta13.transactions.v1';
+const cats = {expense:['🍔 Еда','🚌 Транспорт','🛍 Покупки','📚 Учёба','🎮 Развлечения','📱 Подписки','🏠 Дом','💊 Здоровье','🛒 Продукты','☕ Кафе и рестораны','💻 Электроника','💄 Косметика','🎁 Подарки','📦 Другое'],income:['💼 Зарплата','🎁 Подарки','💳 Подработка','📦 Другое']};
+const palette = ['#007aff','#34c759','#ff9500','#af52de','#ff2d55','#5ac8fa','#a2845e','#5856d6','#8e8e93'];
+const defaults = () => [{id:'kaspi',name:'Kaspi Gold',opening:0},{id:'halyk',name:'Halyk',opening:0},{id:'freedom',name:'Freedom Bank',opening:0},{id:'cash',name:'Наличные',opening:0},{id:'savings',name:'Накопления',opening:0}];
+let plan={budgets:[],subs:[],theme:"system"}, editingBudget=null, editingSub=null, selectedDay="";
+let goals = [], editingGoal = null, contributingGoal = null;
+let accounts = defaults(), tx = [], kind = 'expense', editing = null, editingAccount = null, readFailed = false;
+const money = n => new Intl.NumberFormat('ru-KZ',{maximumFractionDigits:2}).format(n/100)+' ₸';
+const today = () => {const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const uid = () => Date.now().toString()+'-'+Math.random().toString(36).slice(2);
+const accountName = id => accounts.find(a=>a.id===id)?.name || 'Неизвестный счёт';
+function warn(msg){$('saveWarning').hidden=false;$('saveWarning').textContent=msg;}
+function validTx(t){return t && typeof t.id==='string' && Number.isSafeInteger(t.amount) && t.amount>0 && typeof t.date==='string' && typeof t.category==='string' && typeof t.note==='string';}
+function validGoal(g){return g&&typeof g.id==='string'&&typeof g.name==='string'&&g.name.trim()&&Number.isSafeInteger(g.target)&&g.target>0&&g.target<=99999999900&&Number.isSafeInteger(g.saved)&&g.saved>=0&&g.saved<=99999999900;}
+try {
+    const raw=localStorage.getItem(key);
+    if(raw!==null){
+        const data=JSON.parse(raw);
+        const checked=validateState(data);accounts=checked.accounts;tx=checked.tx;goals=checked.goals;plan=checked.plan;
+    } else {
+        const old=localStorage.getItem(legacyKey);
+        if(old!==null){
+            const parsed=JSON.parse(old);
+            if(!Array.isArray(parsed)||!parsed.every(t=>validTx(t)&&['expense','income'].includes(t.kind))) throw Error();
+            if(parsed.length){accounts.unshift({id:'legacy',name:'Без счёта (v0.1)',opening:0});tx=parsed.map(t=>({...t,account:'legacy'}));}
+        }
+        localStorage.setItem(key,JSON.stringify({accounts,tx,goals,plan}));
+    }
+} catch(e){readFailed=true;warn('Не удалось загрузить или перенести данные. Запись отключена, чтобы не перезаписать старые операции.');}
+function persist(nextTx=tx,nextAccounts=accounts,nextGoals=goals,nextPlan=plan){
+    if(readFailed) return false;
+    try{localStorage.setItem(key,JSON.stringify({accounts:nextAccounts,tx:nextTx,goals:nextGoals,plan:nextPlan}));tx=nextTx;accounts=nextAccounts;goals=nextGoals;plan=nextPlan;return true;}
+    catch(e){warn('Не удалось сохранить данные. Проверьте доступ к хранилищу.');return false;}
+}
+function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
+const total=(arr,k)=>arr.reduce((s,t)=>s+(t.kind===k?t.amount:0),0);
+function balances(){
+    const map=new Map(accounts.map(a=>[a.id,a.opening]));
+    for(const t of tx){map.set(t.account,map.get(t.account)+(t.kind==='income'?t.amount:-t.amount));if(t.kind==='transfer')map.set(t.toAccount,map.get(t.toAccount)+t.amount);}
+    return map;
+}
+function removeTransaction(id){return confirm('Удалить эту операцию?') && persist(tx.filter(t=>t.id!==id));}
+function render(){
+    renderPlan();
+    const month=$('month').value,items=tx.filter(t=>!month||t.date.startsWith(month));
+    const inc=total(items,'income'),out=total(items,'expense'),map=balances();
+    $('balance').textContent=money([...map.values()].reduce((s,n)=>s+n,0));
+    $('income').textContent=money(inc);$('expense').textContent=money(out);$('analyticsIncome').textContent=money(inc);$('analyticsExpense').textContent=money(out);$('netMonth').textContent=money(inc-out);$('netMonth').className=inc>=out?'green':'red';$('analyticsMonth').value=month;renderGoals();
+    $('accounts').replaceChildren();
+    for(const a of accounts){
+        const card=el('div','account '+(['kaspi','halyk','cash','savings'].includes(a.id)?a.id:''));
+        const button=el('button','','Настроить');button.type='button';button.setAttribute('aria-label','Настроить '+a.name);button.onclick=()=>openAccount(a);
+        card.append(el('div','name',a.name),el('div','amount',money(map.get(a.id))),button);$('accounts').append(card);
+    }
+    const stats=$('stats'),history=$('history');stats.replaceChildren();history.replaceChildren();
+    const group=new Map();items.filter(t=>t.kind==='expense').forEach(t=>group.set(t.category,(group.get(t.category)||0)+t.amount));
+    const sorted=[...group].sort((a,b)=>b[1]-a[1]);
+    if(!out)stats.append(el('div','empty','Расходов за этот месяц пока нет'));
+    else{let start=0;const segments=sorted.map(([cat,n],i)=>{const end=start+n/out*100;const seg=palette[i%palette.length]+' '+start+'% '+end+'%';start=end;return seg;});const ring=el('div','ring'),center=el('div','ringCenter');ring.style.background='conic-gradient('+segments.join(',')+')';ring.setAttribute('aria-hidden','true');center.append(el('span','muted','Расходы'),el('strong','',money(out)));ring.append(center);stats.append(ring);}
+    sorted.forEach(([cat,n],i)=>{
+        const box=el('div','stat'),top=el('div','linkrow'),bar=el('div','bar'),fill=el('span');
+        const label=el('span','statlabel'),dot=el('span','dot');dot.style.background=palette[i%palette.length];label.append(dot,document.createTextNode(cat));top.append(label,el('strong','',money(n)+' · '+Math.round(n/out*100)+'%'));fill.style.width=(n/out*100)+'%';fill.style.background=palette[i%palette.length];bar.append(fill);box.append(top,bar);stats.append(box);
+    });
+    if(!items.length)history.append(el('div','empty','Добавьте первую операцию'));
+    [...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).forEach(t=>{
+        const isTransfer=t.kind==='transfer',row=el('div','row'),icon=el('div','icon',isTransfer?'⇄':t.category.split(' ')[0]),info=el('div','item'),right=el('div','right'),actions=el('div','actions');
+        const edit=el('button','plain edit','Изменить'),del=el('button','plain edit danger','Удалить');edit.type=del.type='button';
+        edit.onclick=()=>open(t);del.onclick=()=>{if(removeTransaction(t.id))render();};
+        info.append(el('strong','',isTransfer?'Перевод':(t.merchant||t.category.split(' ').slice(1).join(' '))),el('div','muted',isTransfer?accountName(t.account)+' → '+accountName(t.toAccount):accountName(t.account)+(t.merchant?' · '+t.category:'')),el('div','muted',t.date+(t.note?' · '+t.note:'')));
+        actions.append(edit,del);right.append(el('div',isTransfer?'transfer':t.kind==='income'?'green':'red',(isTransfer?'':t.kind==='income'?'+':'−')+money(t.amount)),actions);row.append(icon,info,right);history.append(row);
+    });
+}
+function fillAccounts(select,selected){
+    select.replaceChildren(...accounts.map(a=>{const o=el('option','',a.name);o.value=a.id;return o;}));if(accounts.some(a=>a.id===selected))select.value=selected;
+}
+function setKind(k,category){
+    kind=k;const isTransfer=k==='transfer';
+    for(const [id,value] of [['out','expense'],['in','income'],['move','transfer']])$(id).setAttribute('aria-pressed',String(k===value));
+    $('toFields').hidden=!isTransfer;$('toAccount').required=isTransfer;$('categoryFields').hidden=isTransfer;$('category').required=!isTransfer;
+    $('accountLabel').textContent=isTransfer?'Со счёта':'Счёт';
+    if(!isTransfer){$('category').replaceChildren(...cats[k].map(c=>{const o=el('option','',c);o.value=c;return o;}));if(category){if(!cats[k].includes(category)){const o=el('option','',category);o.value=category;$('category').append(o);}$('category').value=category;}}
+    else if($('toAccount').value===$('account').value)$('toAccount').value=accounts.find(a=>a.id!==$('account').value)?.id||'';
+}
+function open(t=null,k='expense'){
+    editing=t?t.id:null;$('form').reset();$('error').textContent='';$('formTitle').textContent=t?'Изменить операцию':'Новая операция';
+    fillAccounts($('account'),t?.account||'kaspi');fillAccounts($('toAccount'),t?.toAccount||'cash');setKind(t?t.kind:k,t?.category);
+    $('merchant').value=t?.merchant||'';$('merchantHint').textContent='';$('date').value=t?t.date:today();$('sum').value=t?t.amount/100:'';$('note').value=t?t.note:'';$('remove').hidden=!t;$('dialog').showModal();
+}
+$('add').onclick=()=>open();$('transfer').onclick=$('accountTransfer').onclick=()=>open(null,'transfer');$('cancel').onclick=()=>$('dialog').close();
+$('out').onclick=()=>setKind('expense');$('in').onclick=()=>setKind('income');$('move').onclick=()=>setKind('transfer');
+$('account').onchange=()=>{if(kind==='transfer'&&$('account').value===$('toAccount').value)$('toAccount').value=accounts.find(a=>a.id!==$('account').value)?.id||'';};
+$('month').value=today().slice(0,7);$('month').onchange=render;$('analyticsMonth').onchange=()=>{$('month').value=$('analyticsMonth').value;render();};
+$('form').onsubmit=e=>{
+    e.preventDefault();const amount=Math.round(Number($('sum').value)*100),date=$('date').value,account=$('account').value,toAccount=$('toAccount').value;
+    if(!Number.isSafeInteger(amount)||amount<=0||amount>99999999900||!date||!accounts.some(a=>a.id===account)){$('error').textContent='Проверьте сумму, дату и счёт';return;}
+    if(kind==='transfer'&&(account===toAccount||!accounts.some(a=>a.id===toAccount))){$('error').textContent='Выберите два разных счёта';return;}
+    const old=tx.find(t=>t.id===editing);const item={...old,id:editing||uid(),kind,amount,date,account,merchant:kind==='transfer'?'':$('merchant').value.trim(),category:kind==='transfer'?'⇄ Перевод':$('category').value,note:$('note').value.trim()};if(kind==='transfer')item.toAccount=toAccount;else delete item.toAccount;
+    if(!editing&&$('formTitle').textContent==='Покупка Apple Pay'&&possibleDuplicate(item,account)&&!confirm('Похожая операция уже есть. Всё равно сохранить?'))return;
+    const next=editing?tx.map(t=>t.id===editing?item:t):[...tx,item];
+    if(persist(next)){$('month').value=date.slice(0,7);$('dialog').close();render();}else $('error').textContent='Операция не сохранена.';
+};
+$('remove').onclick=()=>{if(editing&&removeTransaction(editing)){$('dialog').close();render();}};
+function openAccount(a=null){editingAccount=a?.id||null;$('accountFormTitle').textContent=a?'Настроить счёт':'Новый счёт';$('accountName').value=a?.name||'';$('opening').value=a?a.opening/100:0;$('accountError').textContent='';$('accountDialog').showModal();}
+$('addAccount').onclick=()=>openAccount();$('accountCancel').onclick=()=>$('accountDialog').close();
+$('accountForm').onsubmit=e=>{
+    e.preventDefault();const name=$('accountName').value.trim(),opening=Math.round(Number($('opening').value)*100);
+    if(!name||!Number.isSafeInteger(opening)||Math.abs(opening)>99999999900){$('accountError').textContent='Проверьте название и начальный баланс';return;}
+    const next=editingAccount?accounts.map(a=>a.id===editingAccount?{...a,name,opening}:a):[...accounts,{id:uid(),name,opening}];
+    if(persist(tx,next)){$('accountDialog').close();render();}else $('accountError').textContent='Счёт не сохранён.';
+};
+function csvCell(v){let s=String(v);if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
+$('export').onclick=()=>{
+    const lines=[['Дата','Тип','Категория','Сумма KZT','Счёт','На счёт','Комментарий','Магазин'],...tx.map(t=>[t.date,t.kind==='income'?'Доход':t.kind==='transfer'?'Перевод':'Расход',t.category,(t.amount/100).toFixed(2),accountName(t.account),t.kind==='transfer'?accountName(t.toAccount):'',t.note,t.merchant||''])];
+    const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='finflow.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function showPage(page){for(const b of document.querySelectorAll('.tabbar button')){const selected=b.dataset.page===page;$('page'+b.dataset.page).hidden=!selected;if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}window.scrollTo(0,0);}
+for(const b of document.querySelectorAll('.tabbar button'))b.onclick=()=>showPage(b.dataset.page);
+function renderGoals(){
+    $('goalTotal').textContent=money(goals.reduce((sum,g)=>sum+g.saved,0));$('goalTargetTotal').textContent='Из '+money(goals.reduce((sum,g)=>sum+g.target,0))+' по всем целям';
+    const list=$('goals');list.replaceChildren();if(!goals.length)list.append(el('div','card empty','Создай первую финансовую цель'));
+    for(const g of goals){const card=el('article','card goal'),head=el('div','row'),pct=Math.floor(g.saved/g.target*100),progress=el('span','progress'+(pct>=100?' completed':''),pct>=100?'Цель достигнута':pct+'%'),bar=el('div','bar'),fill=el('span'),actions=el('div','actions'),add=el('button','','＋ Пополнить'),edit=el('button','plain','Изменить');
+        head.append(el('h3','',g.name),progress);fill.style.width=Math.min(100,pct)+'%';bar.append(fill);bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',g.name);bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.min(100,pct)));
+        add.type=edit.type='button';add.onclick=()=>openContribution(g);edit.onclick=()=>openGoal(g);actions.append(add,edit);card.append(head,el('div','amount',money(g.saved)),el('div','muted','Цель: '+money(g.target)),bar,el('div','muted',pct>=100?'Готово!':'Осталось '+money(g.target-g.saved)),actions);list.append(card);
+    }
+}
+function openGoal(g=null){editingGoal=g?.id||null;$('goalFormTitle').textContent=g?'Изменить цель':'Новая цель';$('goalName').value=g?.name||'';$('goalTarget').value=g?g.target/100:'';$('goalSaved').value=g?g.saved/100:0;$('goalError').textContent='';$('goalRemove').hidden=!g;$('goalDialog').showModal();}
+$('addGoal').onclick=()=>openGoal();$('goalCancel').onclick=()=>$('goalDialog').close();
+$('goalForm').onsubmit=e=>{e.preventDefault();const g={id:editingGoal||uid(),name:$('goalName').value.trim(),target:Math.round(Number($('goalTarget').value)*100),saved:Math.round(Number($('goalSaved').value)*100)};if(!validGoal(g)){$('goalError').textContent='Проверьте название и суммы';return;}const next=editingGoal?goals.map(old=>old.id===editingGoal?g:old):[...goals,g];if(persist(tx,accounts,next)){$('goalDialog').close();renderGoals();}else $('goalError').textContent='Цель не сохранена.';};
+$('goalRemove').onclick=()=>{if(editingGoal&&confirm('Удалить цель? Баланс счетов не изменится.')&&persist(tx,accounts,goals.filter(g=>g.id!==editingGoal))){$('goalDialog').close();renderGoals();}};
+function openContribution(g){contributingGoal=g.id;$('contributionName').textContent=g.name;$('contributionAmount').value='';$('contributionError').textContent='';$('contributionDialog').showModal();}
+$('contributionCancel').onclick=()=>$('contributionDialog').close();$('contributionForm').onsubmit=e=>{e.preventDefault();const amount=Math.round(Number($('contributionAmount').value)*100),g=goals.find(g=>g.id===contributingGoal);if(!g||!Number.isSafeInteger(amount)||amount<=0||!validGoal({...g,saved:g.saved+amount})){$('contributionError').textContent='Проверьте сумму';return;}if(persist(tx,accounts,goals.map(x=>x.id===g.id?{...x,saved:x.saved+amount}:x))){$('contributionDialog').close();renderGoals();}else $('contributionError').textContent='Пополнение не сохранено.';};
+function validDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v;}
+function positive(n){return Number.isSafeInteger(n)&&n>0&&n<=99999999900;}
+function uniqueIds(a){return new Set(a.map(x=>x?.id)).size===a.length;}
+function validateState(d){
+ if(!d||!Array.isArray(d.accounts)||!d.accounts.length||!Array.isArray(d.tx)||!uniqueIds(d.accounts)||!uniqueIds(d.tx))throw Error('Некорректные счета или операции');
+ if(!d.accounts.every(a=>a&&typeof a.id==='string'&&a.id&&typeof a.name==='string'&&Number.isSafeInteger(a.opening)))throw Error('Некорректные счета');
+ const ids=new Set(d.accounts.map(a=>a.id));
+ if(!d.tx.every(t=>validTx(t)&&validDate(t.date)&&ids.has(t.account)&&(['expense','income'].includes(t.kind)||(t.kind==='transfer'&&ids.has(t.toAccount)&&t.toAccount!==t.account))))throw Error('Некорректные операции');
+ const g=d.goals===undefined?[]:d.goals;if(!Array.isArray(g)||!g.every(validGoal)||!uniqueIds(g))throw Error('Некорректные цели');
+ const p=d.plan===undefined?{budgets:[],subs:[],theme:'system'}:d.plan;
+ if(!p||!Array.isArray(p.budgets)||!Array.isArray(p.subs)||!['system','light','dark'].includes(p.theme)||!uniqueIds(p.budgets)||!uniqueIds(p.subs))throw Error('Некорректные настройки');
+ if(!p.budgets.every(b=>b&&typeof b.id==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(b.month)&&typeof b.category==='string'&&positive(b.amount))||new Set(p.budgets.map(b=>JSON.stringify([b.month,b.category]))).size!==p.budgets.length)throw Error('Некорректные бюджеты');
+ if(!p.subs.every(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&s.name.trim()&&positive(s.amount)&&ids.has(s.account)&&validDate(s.due)&&Number.isInteger(s.anchor)&&s.anchor>=1&&s.anchor<=31))throw Error('Некорректные подписки');
+ return {accounts:d.accounts,tx:d.tx,goals:g,plan:p};
+}
+function applyTheme(){document.documentElement.dataset.theme=plan.theme;$('themeSelect').value=plan.theme;}
+function renderPlan(){
+ const month=$('month').value||today().slice(0,7);$('planMonth').value=month;
+ const [year,m]=month.split('-').map(Number),last=new Date(year,m,0).getDate(),offset=(new Date(year,m-1,1).getDay()+6)%7;
+ if(!selectedDay.startsWith(month+'-'))selectedDay=today().startsWith(month+'-')?today():month+'-01';
+ const expenses=tx.filter(t=>t.kind==='expense'&&t.date.startsWith(month)),cal=$('calendar');cal.replaceChildren();
+ for(const d of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])cal.append(el('span','weekday',d));for(let i=0;i<offset;i++)cal.append(el('span'));
+ const short=n=>new Intl.NumberFormat('ru-KZ',{notation:'compact',maximumFractionDigits:1}).format(n/100);
+ for(let d=1;d<=last;d++){const date=month+'-'+String(d).padStart(2,'0'),sum=total(expenses.filter(t=>t.date===date),'expense'),b=el('button','',String(d));b.type='button';b.setAttribute('aria-label',date+': '+money(sum));b.setAttribute('aria-pressed',String(selectedDay===date));if(sum)b.append(el('small','',short(sum)));b.onclick=()=>{selectedDay=date;renderPlan();};cal.append(b);}
+ const day=$('dayDetail'),items=expenses.filter(t=>t.date===selectedDay);day.replaceChildren(el('div','muted',selectedDay),el('div','amount',money(total(items,'expense'))));if(!items.length)day.append(el('p','muted','Расходов за этот день нет'));for(const t of items){const r=el('div','row');r.append(el('span','item',t.category+(t.note?' · '+t.note:'')),el('strong','red',money(t.amount)));day.append(r);}
+ const list=$('budgets');list.replaceChildren();const limits=plan.budgets.filter(b=>b.month===month);if(!limits.length)list.append(el('div','card empty','Установи лимит на выбранный месяц'));
+ for(const b of limits){const spent=total(expenses.filter(t=>b.category==='all'||t.category===b.category),'expense'),c=el('article','card plannerCard'),bar=el('div','bar'+(spent>b.amount?' over':'')),f=el('span'),edit=el('button','plain','Изменить');edit.type='button';edit.onclick=()=>openBudget(b);f.style.width=Math.min(100,spent/b.amount*100)+'%';bar.append(f);const r=el('div','actions');r.append(edit);c.append(el('h3','',b.category==='all'?'Все расходы':b.category),el('div','amount',money(spent)+' / '+money(b.amount)),bar,el('p',spent>b.amount?'red':'muted',spent>b.amount?'Превышение: '+money(spent-b.amount):'Осталось: '+money(b.amount-spent)),r);list.append(c);}
+ $('subTotal').textContent=money(plan.subs.reduce((a,s)=>a+s.amount,0));const subs=$('subs');subs.replaceChildren();if(!plan.subs.length)subs.append(el('div','card empty','Нет регулярных платежей'));
+ for(const s of [...plan.subs].sort((a,b)=>a.due.localeCompare(b.due))){const c=el('article','card plannerCard'),pay=el('button','secondary','Отметить оплату'),edit=el('button','plain','Изменить'),r=el('div','actions');pay.type=edit.type='button';pay.onclick=()=>paySub(s.id);edit.onclick=()=>openSub(s);r.append(pay,edit);c.append(el('h3','',s.name),el('div','amount',money(s.amount)),el('div',s.due<today()?'red':'muted','Следующий платёж: '+s.due),el('div','muted',accountName(s.account)),r);subs.append(c);}
+}
+$('planMonth').onchange=()=>{$('month').value=$('planMonth').value;render();};
+function openBudget(b=null){editingBudget=b?.id||null;const opts=['all',...cats.expense];if(b&&!opts.includes(b.category))opts.push(b.category);$('budgetCategory').replaceChildren(...opts.map(v=>{const o=el('option','',v==='all'?'Все расходы':v);o.value=v;return o;}));$('budgetCategory').value=b?.category||'all';$('budgetAmount').value=b?b.amount/100:'';$('budgetError').textContent='';$('budgetRemove').hidden=!b;$('budgetDialog').showModal();}
+$('addBudget').onclick=()=>openBudget();$('budgetCancel').onclick=()=>$('budgetDialog').close();
+$('budgetForm').onsubmit=e=>{e.preventDefault();const b={id:editingBudget||uid(),month:$('month').value||today().slice(0,7),category:$('budgetCategory').value,amount:Math.round(Number($('budgetAmount').value)*100)};if(!positive(b.amount)||plan.budgets.some(x=>x.id!==b.id&&x.month===b.month&&x.category===b.category)){$('budgetError').textContent='Проверь сумму: для этой категории уже может быть лимит.';return;}const next=editingBudget?plan.budgets.map(x=>x.id===b.id?b:x):[...plan.budgets,b];if(persist(tx,accounts,goals,{...plan,budgets:next})){$('budgetDialog').close();renderPlan();}};
+$('budgetRemove').onclick=()=>{if(editingBudget&&confirm('Удалить лимит?')&&persist(tx,accounts,goals,{...plan,budgets:plan.budgets.filter(b=>b.id!==editingBudget)})){$('budgetDialog').close();renderPlan();}};
+function openSub(s=null){editingSub=s?.id||null;$('subName').value=s?.name||'';$('subAmount').value=s?s.amount/100:'';fillAccounts($('subAccount'),s?.account||'kaspi');$('subDue').value=s?.due||today();$('subError').textContent='';$('subRemove').hidden=!s;$('subDialog').showModal();}
+$('addSub').onclick=()=>openSub();$('subCancel').onclick=()=>$('subDialog').close();
+$('subForm').onsubmit=e=>{e.preventDefault();const old=plan.subs.find(s=>s.id===editingSub),due=$('subDue').value,s={id:editingSub||uid(),name:$('subName').value.trim(),amount:Math.round(Number($('subAmount').value)*100),account:$('subAccount').value,due,anchor:old&&old.due===due?old.anchor:Number(due.slice(-2))};if(!s.name||!positive(s.amount)||!validDate(s.due)||!accounts.some(a=>a.id===s.account)){$('subError').textContent='Проверь название, сумму, счёт и дату';return;}const next=editingSub?plan.subs.map(x=>x.id===s.id?s:x):[...plan.subs,s];if(persist(tx,accounts,goals,{...plan,subs:next})){$('subDialog').close();renderPlan();}};
+$('subRemove').onclick=()=>{if(editingSub&&confirm('Удалить подписку? Уже внесённые расходы сохранятся.')&&persist(tx,accounts,goals,{...plan,subs:plan.subs.filter(s=>s.id!==editingSub)})){$('subDialog').close();renderPlan();}};
+function nextDue(due,anchor){let [y,m]=due.split('-').map(Number);if(++m===13){m=1;y++;}return `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}-${String(Math.min(anchor,new Date(y,m,0).getDate())).padStart(2,'0')}`;}
+function paySub(id){const s=plan.subs.find(x=>x.id===id);if(!s||!confirm('Добавить фактически оплаченный расход '+money(s.amount)+' за «'+s.name+'» сегодняшней датой?'))return;const t={id:uid(),kind:'expense',amount:s.amount,date:today(),account:s.account,category:'📱 Подписки',note:s.name};if(persist([...tx,t],accounts,goals,{...plan,subs:plan.subs.map(x=>x.id===id?{...x,due:nextDue(x.due,x.anchor)}:x)})){render();}}
+$('themeSelect').onchange=()=>{if(persist(tx,accounts,goals,{...plan,theme:$('themeSelect').value}))applyTheme();else $('themeSelect').value=plan.theme;};
+$('backupExport').onclick=()=>{if(readFailed){$('backupStatus').textContent='Исходные данные не загружены; не создаём пустую копию.';return;}const data={app:'FinFlow',version:7,exportedAt:new Date().toISOString(),accounts,tx,goals,plan};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='FinFlow-backup-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backupStatus').textContent='Копия подготовлена.';};
+$('backupImport').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async()=>{const f=$('backupFile').files[0];$('backupFile').value='';if(!f)return;try{if(f.size>20*1024*1024)throw Error('Файл слишком большой');const data=validateState(JSON.parse(await f.text()));if(!confirm('Заменить ВСЕ текущие данные? Операций в копии: '+data.tx.length+'. Рекомендуем сначала скачать текущую копию.'))return;if(!persist(data.tx,data.accounts,data.goals,data.plan))throw Error('Не удалось записать данные');applyTheme();render();$('backupStatus').textContent='Данные восстановлены.';}catch(e){$('backupStatus').textContent='Восстановление не выполнено: '+e.message;}};
+
+
+// Merchant categorization and local statement preview. No external calls.
+function normalizeMerchant(v){return String(v).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
+function classifyMerchant(v){
+ const n=normalizeMerchant(v), has=re=>re.test(n);
+ if(has(/\b(magnum|small|galmart|spar|toimart|metro)\b|магнум|смолл|продукт/))return '🛒 Продукты';
+ if(has(/yandex (go|taxi)|яндекс (го|такси)|\b(indrive|uber|bolt|avtobys)\b|автобус|такси/))return '🚌 Транспорт';
+ if(has(/\b(starbucks|kfc|burger king|mcdonalds|coffee|cafe|wolt|glovo|dodo)\b|кофе|кафе|ресторан|додо/))return '☕ Кафе и рестораны';
+ if(has(/\b(technodom|sulpak|mechta|alser)\b|технодом|сулпак|мечта/))return '💻 Электроника';
+ if(has(/gold apple|goldapple|золотое яблоко|\b(sephora|beautymania)\b/))return '💄 Косметика';
+ if(has(/apple com bill|apple bill|\b(icloud|netflix|spotify|chatgpt|openai|youtube premium)\b/))return '📱 Подписки';
+ if(has(/\b(steam|playstation|xbox|cinema)\b|кинотеатр/))return '🎮 Развлечения';
+ if(has(/\b(europharma|biosfera|apteka)\b|еврофарма|биосфера|аптека/))return '💊 Здоровье';
+ if(has(/\b(zara|hm|nike|adidas|wildberries|ozon)\b|одежда/))return '🛍 Покупки';
+ return '📦 Другое';
+}
+$('merchant').oninput=()=>{if(kind!=='expense')return;const name=$('merchant').value.trim();const c=classifyMerchant(name);if(name&&c!=='📦 Другое'){$('category').value=c;$('merchantHint').textContent='Предложено: '+c+' — можно изменить.';}else $('merchantHint').textContent=name?'Не удалось уверенно определить категорию. Выбери её вручную.':'';};
+function importDate(s){s=s.trim();if(validDate(s))return s;const m=s.match(/^(\d{2})[./](\d{2})[./](\d{2}|\d{4})$/);if(!m)return null;const d=(m[3].length===2?'20':'')+m[3]+'-'+m[2]+'-'+m[1];return validDate(d)?d:null;}
+function importAmount(s){const v=s.trim().replace(/[−–]/g,'-').replace(/(?:₸|KZT)/gi,'').replace(/[\s\u00a0\u202f]/g,'').replace(',','.');if(!/^[+-]?\d+(?:\.\d{1,2})?$/.test(v))return null;const n=Math.round(Number(v)*100);return positive(Math.abs(n))?n:null;}
+function splitCsv(line,sep){let arr=[],v='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(c===sep&&!quoted){arr.push(v.trim());v='';}else v+=c;}if(quoted)return null;arr.push(v.trim());return arr;}
+function parseBankText(text){const rows=[],bad=[];for(const [i,raw] of text.replace(/^\uFEFF/,'').split(/\r?\n/).entries()){const line=raw.trim();if(!line)continue;if(/^(?:дата|date)\s*[;,\t]/i.test(line))continue;let d,a,name,explicit='';const sep=line.includes(';')?';':line.includes('\t')?'\t':null;
+ if(sep){const fields=splitCsv(line,sep);if(fields&&fields.length===3){[d,a,name]=fields;}}
+ else{const m=line.match(/^(\d{4}-\d{2}-\d{2}|\d{2}[./]\d{2}[./](?:\d{4}|\d{2}))\s+([+−–-]\s*\d[\d \u00a0\u202f]*(?:[.,]\d{1,2})?)\s*(?:₸|KZT)\s+(.+)$/i);if(m){[,d,a,name]=m;}}
+ const date=d&&importDate(d),amount=a&&importAmount(a);if(!date||!amount||!name||name.length>120){bad.push(i+1);continue;}
+ const ambiguous=/перевод|пополнен|снятие|возврат|комиссия|прочее|transfer|refund|cash withdrawal/i.test(name)||(/^(?:покупка|оплата|плат[её]ж|purchase)\s/i.test(name)&&amount>0);const unsigned=!/^[+−–-]/.test(a.trim());const kind=amount<0?'expense':'income';const merchant=name.replace(/^(?:покупка|оплата|плат[её]ж|purchase)\s+/i,'').trim()||name;rows.push({date,amount:Math.abs(amount),kind,merchant,category:kind==='expense'?classifyMerchant(merchant):'📦 Другое',ambiguous:ambiguous||unsigned});}
+ return {rows,bad};}
+// PDF: local PDF.js text extraction; no uploads or external API.
+const pdfDatePattern=String.raw`(?:\d{4}-\d{2}-\d{2}|\d{2}[./]\d{2}[./](?:\d{4}|\d{2}))`;
+const pdfDateStart=new RegExp('^'+pdfDatePattern+'(?=\\s|$)');
+const pdfRowPattern=new RegExp('^('+pdfDatePattern+')\\s+([+−–-]\\s*\\d[\\d \u00a0\u202f]*(?:[.,]\\d{1,2})?)\\s*(?:₸|KZT)\\s+(.+)$','i');
+function pdfLines(items){
+ const lines=[];
+ for(const t of items){if(typeof t.str!=='string'||!t.str.trim()||!Array.isArray(t.transform))continue;const x=t.transform[4],y=t.transform[5];let l=lines.find(r=>Math.abs(r.y-y)<=2);if(!l){l={y,parts:[]};lines.push(l);}l.parts.push({x,s:t.str.trim()});}
+ return lines.sort((a,b)=>b.y-a.y).map(l=>l.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ').replace(/\s+/g,' ').trim());
+}
+function parsePdfPages(pages){
+ const rows=[],bad=[];let table=false,raw=null,seenHeader=false,blankPages=0;
+ const header=/^дата\s+сумма\s+операция\s+детали(?:\s|$)/i;
+ const known=/^(покупка|плат[её]ж|оплата|перевод|пополнение|снятие|возврат|комиссия|прочее)(?:\s+|$)/i;
+ function flush(){if(!raw)return;const m=raw.match(pdfRowPattern);if(!m){bad.push('Строка с датой не распознана');raw=null;return;}const date=importDate(m[1]),sum=importAmount(m[2]),type=m[3].match(known);if(!date||!sum||!type){bad.push('Неверная сумма, дата или тип операции');raw=null;return;}const name=m[3].trim();if(name.length>120){bad.push('Описание длиннее 120 символов');raw=null;return;}rows.push([date,m[2].replace(/\s+/g,''),name]);raw=null;}
+ for(const lines of pages){if(!lines.length)blankPages++;for(let i=0;i<lines.length;i++){
+  const l=lines[i]; if(header.test(l)){flush();table=true;seenHeader=true;continue;}
+  if(!table)continue;
+  if(/^(?:итого|всего|доступно|остаток|справка|выписка|страница|page|АО\s|БИК|БИН|ИИК|ИИН|номер сч[её]та)(?:\s|:|$)/i.test(l)){flush();table=false;continue;}
+  if(pdfDateStart.test(l)){flush();raw=l;continue;}
+  // Permit one or more wrapped description lines only while a transaction is open.
+  if(raw&&!/^\d+\s*[/из]+\s*\d+$/i.test(l)&&!/^\d+$/.test(l)){raw+=' '+l;}
+ }flush();}
+ return {rows,bad,seenHeader,blankPages};
+}
+function pdfToCsv(rows){return rows.map(r=>r.map(v=>'"'+v.replace(/"/g,'""')+'"').join(';')).join('\n');}
+async function readLocalPdf(file){
+ if(file.size>20000000)throw Error('PDF больше 20 МБ. Выбери меньший период выписки.');
+ let lib;try{lib=await import('../pdf.min.mjs');}catch{throw Error('Модуль PDF.js не установлен или не загрузился. Проверь файлы pdf.min.mjs и pdf.worker.min.mjs на хостинге.');}
+ lib.GlobalWorkerOptions.workerSrc=new URL('../pdf.worker.min.mjs',location.href).href;
+ const data=new Uint8Array(await file.arrayBuffer());
+ const task=lib.getDocument({data,isEvalSupported:false,useSystemFonts:false,disableFontFace:true,useWasm:false,enableXfa:false});
+ task.onPassword=()=>{task.destroy();};
+ let doc;try{doc=await task.promise;if(doc.numPages>150)throw Error('Больше 150 страниц. Раздели выписку по месяцам.');const pages=[];for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i);const content=await page.getTextContent();pages.push(pdfLines(content.items));page.cleanup();}return parsePdfPages(pages);}finally{await task.destroy().catch(()=>{});}
+}
+let pdfMode=false, pdfBusy=false, fileGeneration=0;
+let importRows=[];
+function possibleDuplicate(r,account){return tx.some(t=>t.account===account&&t.date===r.date&&t.amount===r.amount&&t.kind===r.kind);}
+function showImport(){fileGeneration++;pdfBusy=false;pdfMode=false;$('pdfInfo').textContent='';$('bankFile').disabled=false;$('importPreview').disabled=false;fillAccounts($('importAccount'),'kaspi');const blank=el('option','','Выбери счёт выписки');blank.value='';blank.disabled=true;$('importAccount').append(blank);$('importAccount').value='';$('bankText').value='';$('bankFile').value='';$('importList').replaceChildren();$('importStatus').textContent='';$('importSave').disabled=true;importRows=[];$('importDialog').showModal();}
+$('bankImport').onclick=showImport;$('importClose').onclick=()=>{fileGeneration++;pdfBusy=false;$('importDialog').close();};
+function resetPreview(){importRows=[];$('importList').replaceChildren();$('importSave').disabled=true;$('importStatus').textContent='Нажми «Распознать» для обновления списка.';}
+$('bankText').oninput=()=>{resetPreview();};$('importAccount').onchange=resetPreview;
+$('bankFile').onchange=async()=>{const f=$('bankFile').files[0];if(!f)return;const generation=++fileGeneration;pdfMode=/\.pdf$/i.test(f.name);$('bankText').value='';$('pdfInfo').textContent='';resetPreview();pdfBusy=true;$('bankFile').disabled=true;$('importPreview').disabled=true;
+ try{if(pdfMode){$('pdfInfo').textContent='Читаем PDF на устройстве…';const p=await readLocalPdf(f);if(generation!==fileGeneration)return;if(!p.seenHeader||!p.rows.length)throw Error('Не найдена таблица «Дата / Сумма / Операция / Детали». Поддерживается текстовая выписка Kaspi Gold; сканы и другие форматы пока не поддерживаются.');$('bankText').value=pdfToCsv(p.rows);$('pdfInfo').textContent='Из PDF извлечено строк: '+p.rows.length+'. Не распознано строк: '+p.bad.length+'. Страниц без текста: '+p.blankPages+'. Сверь результат с оригиналом; часть строк может отсутствовать.';}
+ else{if(!/\.(csv|txt)$/i.test(f.name)||f.size>1000000)throw Error('Выбери PDF или CSV/TXT до 1 МБ, в UTF-8.');const text=await f.text();if(generation!==fileGeneration)return;$('bankText').value=text;}
+ resetPreview();
+ }catch(e){if(generation===fileGeneration){$('bankText').value='';resetPreview();$('pdfInfo').textContent='Не удалось прочитать файл: '+(e?.message||'проверь формат PDF');}}
+ finally{if(generation===fileGeneration){pdfBusy=false;$('bankFile').disabled=false;$('importPreview').disabled=false;}}
+ if(generation===fileGeneration&&pdfMode&&$('bankText').value)$('importPreview').click();
+};
+$('importPreview').onclick=()=>{if(pdfBusy)return;if(!$('importAccount').value){$('importStatus').textContent='Сначала выбери счёт выписки, затем нажми «Распознать».';return;}const list=$('importList');list.replaceChildren();const text=$('bankText').value;if(text.length>1000000){$('importStatus').textContent='Слишком большой текст.';return;}const p=parseBankText(text);if(p.rows.length>1000){$('importStatus').textContent='Раздели выписку на части до 1000 операций.';return;}const seen=new Set();importRows=p.rows.map(r=>{const k=JSON.stringify([r.date,r.amount,r.kind,normalizeMerchant(r.merchant)]);const duplicate=seen.has(k)||possibleDuplicate(r,$('importAccount').value);seen.add(k);return {...r,duplicate,selected:!duplicate&&!r.ambiguous&&(!pdfMode||(r.kind==='expense'&&r.category!=='📦 Другое'))};});
+ for(const r of importRows){const box=el('div','importRow'),label=el('label'),check=el('input');check.type='checkbox';check.checked=r.selected;check.onchange=()=>{r.selected=check.checked;$('importSave').disabled=!importRows.some(x=>x.selected);};label.append(check,el('strong','item',r.merchant),el('strong',r.kind==='expense'?'red':'green',(r.kind==='expense'?'−':'+')+money(r.amount)));box.append(label,el('div','muted',r.date+(r.duplicate?' · Возможный дубль':'')+(r.ambiguous?' · Проверь тип, знак или перевод':'')+(r.category==='📦 Другое'?' · Категория вручную':'')));const type=el('select');type.setAttribute('aria-label','Тип операции '+r.merchant);for(const [k,n] of [['expense','Расход'],['income','Доход']]){const o=el('option','',n);o.value=k;type.append(o);}type.value=r.kind;const cat=el('select');cat.setAttribute('aria-label','Категория '+r.merchant);const fill=()=>{cat.replaceChildren(...cats[r.kind].map(c=>{const o=el('option','',c);o.value=c;return o;}));cat.value=r.category;};fill();type.onchange=()=>{r.kind=type.value;r.category=r.kind==='expense'?classifyMerchant(r.merchant):'📦 Другое';fill();};cat.onchange=()=>r.category=cat.value;box.append(type,cat);list.append(box);}
+ $('importStatus').textContent='Распознано: '+importRows.length+'. Не распознано: '+p.bad.length+(p.bad.length?' (строки '+p.bad.slice(0,20).join(', ')+')':'')+'. Проверь категории, переводы и возможные дубли.';$('importSave').disabled=!importRows.some(x=>x.selected);};
+$('importSave').onclick=()=>{const picked=importRows.filter(r=>r.selected),account=$('importAccount').value;if(!picked.length||!accounts.some(a=>a.id===account))return;if(!confirm('Добавить выбранные операции: '+picked.length+'? Проверь, что они ещё не внесены и не являются переводами между своими счетами.'))return;const added=picked.map(r=>({id:uid(),kind:r.kind,amount:r.amount,date:r.date,account,category:r.category,note:'',merchant:r.merchant}));if(persist([...tx,...added])){$('month').value=added[0].date.slice(0,7);$('importDialog').close();render();}else $('importStatus').textContent='Не удалось сохранить операции.';};
+
+
+// Apple Pay handoff: local text/file, never a bank API or external request.
+function parseWalletPurchase(text){
+ if(typeof text!=='string'||text.length>16000)throw Error('Вставь один JSON до 16 КБ.');
+ let d;try{d=JSON.parse(text.trim().replace(/^\uFEFF/,''));}catch{throw Error('Не удалось прочитать JSON. Проверь формат в примере.');}
+ if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Ожидается одна покупка.');
+ if(typeof d.currency!=='string'||!['KZT','₸'].includes(d.currency.trim().toUpperCase()))throw Error('Поддерживаются только покупки в тенге (KZT).');
+ if(!['number','string'].includes(typeof d.amount))throw Error('Укажи сумму покупки.');
+ if(/[^0-9+.,\s₸]/u.test(String(d.amount).replace(/KZT/gi,'')))throw Error('Проверь сумму и валюту.');const amount=importAmount(String(d.amount));if(!positive(amount))throw Error('Сумма покупки должна быть положительной, не более двух знаков после запятой.');
+ if(typeof d.merchant!=='string'||!d.merchant.trim()||d.merchant.trim().length>120)throw Error('Укажи название магазина (до 120 символов).');
+ if(!validDate(d.date))throw Error('Дата должна быть в формате ГГГГ-ММ-ДД.');
+ const merchant=d.merchant.trim();
+ const label=typeof d.category==='string'?d.category.trim():'';
+ const key=normalizeMerchant(label).replace(/ё/g,'е');
+ const chosen=key==='образование'?'📚 Учёба':cats.expense.find(c=>normalizeMerchant(c).replace(/ё/g,'е')===key);
+ return {amount,merchant,date:d.date,kind:'expense',category:chosen||(label?'📦 Другое':classifyMerchant(merchant)),chosen:!!chosen,unknown:label&&!chosen?label:''};
+}
+function reviewWalletPurchase(r){
+ $('walletDialog').close();open();$('formTitle').textContent='Покупка Apple Pay';$('sum').value=r.amount/100;$('merchant').value=r.merchant;$('date').value=r.date;$('category').value=r.category;$('note').value='Apple Pay (проверь списание)';
+ $('merchantHint').textContent=r.chosen?'Выбрано в Командах — '+r.category:r.unknown?'Категория «'+r.unknown.slice(0,60)+'» не найдена. Проверь выбор вручную.':r.category==='📦 Другое'?'Выбери категорию вручную.':'Предложено: '+r.category+' — можно изменить.';
+ // Require the user to select an account rather than silently assigning a card.
+ const blank=el('option','','Выбери счёт оплаты');blank.value='';blank.disabled=true;$('account').append(blank);$('account').value='';
+}
+$('walletOpen').onclick=()=>{$('walletText').value='';$('walletStatus').textContent='';$('walletFile').value='';$('walletDialog').showModal();try{settings();}catch{$('autoInfo').textContent='Хранилище недоступно.';}};
+$('walletClose').onclick=()=>$('walletDialog').close();
+$('walletExample').onclick=()=>{$('walletText').value=JSON.stringify({amount:4850,merchant:'Magnum',currency:'KZT',category:'🛒 Продукты',date:today()},null,2);$('walletStatus').textContent='Это тестовые данные. Не сохраняй как реальную покупку.';};
+$('walletFileButton').onclick=()=>$('walletFile').click();
+$('walletFile').onchange=async()=>{const f=$('walletFile').files[0];$('walletFile').value='';if(!f)return;try{if(f.size>16000)throw Error('Файл слишком большой.');$('walletText').value=await f.text();$('walletStatus').textContent='Файл прочитан. Нажми «Проверить покупку».';}catch(e){$('walletStatus').textContent=e.message;}};
+$('walletForm').onsubmit=e=>{e.preventDefault();try{reviewWalletPurchase(parseWalletPurchase($('walletText').value));}catch(e){$('walletStatus').textContent=e.message;}};
+
+applyTheme();render();
+const autoKey='finflow.beta13.autopay.v1';
+function pair(){
+ const p=JSON.parse(localStorage.getItem(autoKey)||'null');
+ return p&&/^[0-9a-f]{48}$/.test(p.token)&&accounts.some(a=>a.id===p.id)?p:null;
+}
+function settings(){
+ const p=pair();
+ $('autoAccount').replaceChildren(new Option('Выбери счёт',''),...accounts.map(a=>new Option(a.name,a.id)));
+ $('autoAccount').value=p?.id||'';
+ $('autoOff').hidden=!p;
+ $('autoLink').hidden=true;
+ $('autoInfo').textContent=p?'Включено для счёта «'+accountName(p.id)+'».':'Автозапись выключена.';
+}
+$('autoOn').onclick=async()=>{
+ try{
+ const id=$('autoAccount').value;
+ if(navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)throw Error('Открой сайт в обычном браузере. Если история отличается, сначала перенеси её через резервную копию.');
+ if(!accounts.some(a=>a.id===id)||readFailed)throw Error('Сначала выбери доступный счёт.');
+ let p=pair();
+ if(p&&p.id!==id&&!confirm('Заменить привязку? Старая ссылка перестанет работать.'))return;
+ if(!p||p.id!==id){
+ const token=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+ p={id,token};localStorage.setItem(autoKey,JSON.stringify(p));
+ }
+ settings();
+ const prefix=location.origin+location.pathname+'#ff1='+p.token+'.';
+ $('autoLink').value=prefix;
+ try{await navigator.clipboard.writeText(prefix);$('autoInfo').textContent='Начало ссылки скопировано. Добавь сразу за точкой результат Base64.';}
+ catch{$('autoLink').hidden=false;$('autoLink').select();$('autoInfo').textContent='Скопируй начало ссылки целиком, включая точку.';}
+ }catch(e){$('autoInfo').textContent=e.message;}
+};
+$('autoOff').onclick=()=>{localStorage.removeItem(autoKey);settings();};
+function reportAuto(msg,item){
+ const box=$('autoReport');box.hidden=false;box.replaceChildren(el('strong','',msg));
+ if(item){
+ const edit=el('button','plain','Изменить');edit.type='button';edit.onclick=()=>{const cur=tx.find(x=>x.id===item.id);if(cur)open(cur);box.hidden=true;};box.append(edit);
+ }
+ const close=el('button','plain','Закрыть');close.onclick=()=>box.hidden=true;box.append(close);
+}
+function refreshData(){
+ const d=validateState(JSON.parse(localStorage.getItem(key)));
+ accounts=d.accounts;tx=d.tx;plan=d.plan;goals=d.goals;
+}
+function recordAuto(raw){
+ if(readFailed)throw Error('Хранилище недоступно.');
+ refreshData();
+ const p=pair();
+ if(!p||!raw.startsWith(p.token+'.'))throw Error('Открой FinFlow в том же браузере и заново скопируй ссылку для этого счёта.');
+ let text;
+ try{
+ const data=decodeURIComponent(raw.slice(49)).replace(/\s/g,'');
+ if(!data||data.length>24000)throw Error();
+ text=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
+ }catch{throw Error('Проверь, что после точки стоит результат кодирования Base64.');}
+ const r=parseWalletPurchase(text);
+ if(!r.chosen)throw Error('Проверь категорию в «Командах».');
+ if(r.date!==today())throw Error('Для автозаписи нужна сегодняшняя дата. Проверь формат yyyy-MM-dd.');
+ const item={id:uid(),kind:'expense',date:r.date,merchant:r.merchant,category:r.category,amount:r.amount,account:p.id,note:'Apple Pay',autoAt:Date.now()};
+ const dup=tx.find(t=>t.kind==='expense'&&t.date===item.date&&t.account===p.id&&t.amount===r.amount&&normalizeMerchant(t.merchant||'')===normalizeMerchant(r.merchant));
+ if(dup)return {item:dup,duplicate:true};
+ if(!persist([...tx,item]))throw Error('Не удалось записать расход.');
+ return {item};
+}
+async function receive(){
+ if(!location.hash.startsWith('#ff1='))return;
+ const raw=location.hash.slice(5);
+ history.replaceState(null,'',location.pathname+location.search);
+ let result;
+ try{result=navigator.locks?await navigator.locks.request('finflow-beta-auto',()=>recordAuto(raw)):recordAuto(raw);}
+ catch(e){reportAuto('Расход не добавлен. '+e.message);return;}
+ const {item,duplicate}=result;
+ $('month').value=item.date.slice(0,7);showPage('Home');render();
+ reportAuto((duplicate?'Похожая покупка уже есть. Повтор пропущен. Если это вторая покупка, внеси её вручную. ':'Расход записан · ')+money(item.amount)+' · '+item.merchant+' · '+item.category+' · '+accountName(item.account),item);
+}
+window.addEventListener('hashchange',receive);
+window.addEventListener('storage',e=>{
+ if(e.key===key&&e.newValue&&!readFailed){try{refreshData();render();$('autoReport').hidden=true;}catch{readFailed=true;warn('Ошибка обновления. Перезагрузи страницу.');}}
+});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!readFailed){try{refreshData();render();}catch{readFailed=true;warn('Перезагрузи страницу.');}receive();}});
+receive();
+
+if('serviceWorker'  in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+(()=>{
+const sk='finflow.beta13.cloud.11';
+const get=()=>JSON.parse(localStorage.getItem(sk)||'null');
+const status=msg=>{$('syncLine').textContent=$('syncMsg').textContent=msg;};
+const base=s=>s.host+'|'+s.user;
+let busy=false;
+function paint(){
+ const s=get();
+ $('syncLogin').hidden=!!s;$('syncActive').hidden=!s;$('syncUser').textContent=s?.email||'';
+ $('syncAccount').replaceChildren(new Option('Выбери счёт',''),...accounts.map(a=>new Option(a.name,a.id)));
+ $('syncAccount').value=s?.account||'';
+ paired(s?.account);
+ $('manage14').hidden=!s||step===1;
+ $('startBeta').textContent=s?'Покупки из Wallet':'Подключить Apple Pay';
+}
+function clearSecret(){$('syncToken').type='password';$('copied14').textContent='';$('syncToken').value='';$('syncSetup').hidden=true;$('syncPass').value='';}
+async function send(s,path,body,auth=false){
+ if(!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co$/.test(s.host)||!/^sb_publishable_[\w-]+$/.test(s.pub))throw Error('Проверь адрес проекта и публичный ключ.');
+ let r;
+ try{r=await fetch(s.host+path,{method:'POST',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{apikey:s.pub,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+s.access}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});}
+ catch{throw Error('Нет связи с Supabase. Повтори позже.');}
+ if(!r.ok)throw Error([400,401,403].includes(r.status)?'Проверь данные входа и настройки проекта. При необходимости войди снова.':'Ошибка сервера '+r.status+'. Проверь установку SQL.');
+ return r.status===204?null:r.json();
+}
+function session(s,r){
+ if(!r.user?.id||!r.access_token||!r.refresh_token||s.user&&s.user!==r.user.id)throw Error('Ошибка входа.');
+ return {...s,user:r.user.id,email:r.user.email,access:r.access_token,refresh:r.refresh_token,expires:Date.now()+r.expires_in*1000};
+}
+async function active(){
+ let s=get();if(!s)throw Error('Войди в FinFlow.');
+ if(s.expires<Date.now()+60000){
+ const next=session(s,await send(s,'/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh}));
+ if(get()?.refresh!==s.refresh)throw Error('Сеанс изменился.');
+ localStorage.setItem(sk,JSON.stringify(next));s=next;
+ }
+ return s;
+}
+async function work(fn){
+ if(busy)return;
+ busy=true;
+ try{if(readFailed)throw Error('Проверь локальное хранилище.');
+ if(navigator.locks)await navigator.locks.request('finflow-beta-cloud',fn);else await fn();}
+ catch(e){status(e.message||'Повтори подключение.');}
+ finally{busy=false;}
+}
+async function pull(){
+ const s=await active();
+ let added=0;
+ for(let i=0;i<20;i++){
+ refreshData();
+ if(plan.cloudOwner&&plan.cloudOwner!==base(s))throw Error('Эта история связана с другим профилем.');
+ const after=plan.cloudLast||0;
+ const rows=await send(s,'/rest/v1/rpc/ff_pull',{p_after:after},true);
+ if(!Array.isArray(rows))throw Error('Не удалось прочитать покупки.');
+ if(get()?.user!==s.user)throw Error('Сеанс изменился.');
+ refreshData();
+ if((plan.cloudLast||0)!==after||plan.cloudOwner&&plan.cloudOwner!==base(s))throw Error('История изменилась. Обнови ещё раз.');
+ const next=[...tx];let last=after;
+ for(const r of rows){
+ if(!Number.isSafeInteger(r.id)||r.id<=last||!positive(r.amount)||!validDate(r.purchased)||typeof r.merchant!=='string'||typeof r.category!=='string')throw Error('Ошибка формата покупки.');
+ if(!accounts.some(a=>a.id===r.account))throw Error('Счёт отсутствует. Восстанови исходную копию со счетами.');
+ const id='ff11-'+s.user+'-'+r.id;
+ if(!next.some(t=>t.id===id)){
+ const label=normalizeMerchant(r.category).replace(/ё/g,'е');
+ const category=label==='образование'?'📚 Учёба':cats.expense.find(c=>normalizeMerchant(c).replace(/ё/g,'е')===label)||'📦 Другое';
+ next.push({id,kind:'expense',amount:r.amount,date:r.purchased,merchant:r.merchant,account:r.account,category,note:'Apple Pay · '+r.category});
+ }
+ last=r.id;
+ }
+ if(rows.length||!plan.cloudOwner){
+ if(!persist(next,accounts,goals,{...plan,cloudOwner:base(s),cloudLast:last}))throw Error('Ошибка записи на устройстве.');
+ added+=rows.length;render();
+ }
+ if(rows.length<100){status(added?'Получено покупок — '+added:'Обновлено в '+new Date().toLocaleTimeString('ru-RU'));return;}
+ }
+ status('Есть ещё покупки. Нажми «Обновить расходы».');
+}
+const stepKey='finflow.beta14.progress';
+let step=1;
+function resume(){
+ const s=get(),n=Number(localStorage.getItem(stepKey));
+ return s?.account&&n===3?3:s||n>=2?2:1;
+}
+function stage(n){
+ step=n;
+ localStorage.setItem(stepKey,String(n));
+ for(let k=1;k<=3;k++){
+   $('stage'+k).hidden=k!==n;
+   $('bar'+k).style.background=k<=n?'var(--blue)':'var(--line)';
+ }
+ $('stepLabel').textContent='ШАГ '+n+' ИЗ 3';
+ $('wizardTitle').textContent=['','Установи скрипт','Подключи свой счёт','Настрой автоматизацию'][n];
+ $('prev14').hidden=n===1;
+ $('manage14').hidden=!get()||n===1;
+ $('syncDialog').scrollTop=0;
+ $('syncMsg').textContent='';
+}
+function paired(on){
+ $('pairArea').hidden=!!on;
+ $('testArea').hidden=!on;
+}
+$('installed14').onclick=()=>stage(2);
+$('tested14').onclick=()=>{if(get()?.account){clearSecret();stage(3);}};
+$('prev14').onclick=()=>stage(Math.max(1,step-1));
+$('replace14').onclick=()=>{clearSecret();paired(false);$('syncDialog').scrollTop=0;};
+$('finish14').onclick=()=>$('syncDialog').close();
+function installLink(id,url,hint,manual){
+ if(!/^https:\/\/www\.icloud\.com\/shortcuts\/[a-zA-Z0-9]{20,64}$/.test(url))return;
+ $(id).href=url;$(id).hidden=false;$(hint).hidden=false;
+ $(manual).textContent='Если устанавливаешь вручную. '+$(manual).textContent;
+}
+installLink('buyInstall',window.FFLinks?.purchase,'buyFast','manual14');
+installLink('retryInstall',window.FFLinks?.retry,'retryFast','retryManual');
+$('codeCopy').onclick=async()=>{
+ try{
+ const r=await fetch('./FinFlow-Beta.txt',{cache:'no-store'});
+ if(!r.ok)throw Error();
+ const code=await r.text();if(!code.startsWith('// FinFlow Beta'))throw Error();
+ try{await navigator.clipboard.writeText(code);$('copyNote').textContent='Код скопирован.';}
+ catch{$('codeText').hidden=false;$('codeText').value=code;$('codeText').select();$('copyNote').textContent='Выдели весь код и скопируй.';}
+ }catch{$('copyNote').textContent='Проверь интернет и повтори.';}
+};
+$('startBeta').onclick=$('syncOpen').onclick=()=>{paint();stage(resume());$('syncDialog').showModal();};
+$('syncClose').onclick=()=>$('syncDialog').close();
+$('syncDialog').addEventListener('close',clearSecret);
+$('syncForm').onsubmit=e=>{e.preventDefault();work(async()=>{
+ const host='https://gmecnafepjilgjacnzss.supabase.co',pub='sb_publishable_FWShN4ycZA9cSd5DlFPVEw_Hv5r-R_9';
+ const password=$('syncPass').value;$('syncPass').value='';
+ const s=session({host,pub},await send({host,pub},'/auth/v1/token?grant_type=password',{email:$('syncEmail').value.trim(),password}));
+ refreshData();if(plan.cloudOwner&&plan.cloudOwner!==base(s))throw Error('Эта история связана с другим профилем.');
+ localStorage.setItem(sk,JSON.stringify(s));paint();stage(2);await pull();
+});};
+$('syncPair').onclick=()=>work(async()=>{
+ const id=$('syncAccount').value;
+ if(!accounts.some(a=>a.id===id))throw Error('Выбери счёт.');
+ if(get()?.account&&!confirm('Создать новый ключ для '+accountName(id)+'? Старый ключ команды перестанет работать.'))return;
+ const s=await active();clearSecret();
+ const token=await send(s,'/rest/v1/rpc/ff_pair',{p_account:id},true);
+ if(!/^[a-f0-9]{64}$/.test(token))throw Error('Сервер не вернул ключ.');
+ localStorage.setItem(sk,JSON.stringify({...s,account:id}));
+ if($('syncDialog').open===false){paint();return;} paired(true);$('syncDialog').scrollTop=0; $('syncSetup').hidden=false;$('syncToken').value=token;status('Скопируй ключ до закрытия окна.');
+});
+$('syncCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('syncToken').value);$('copied14').textContent='Ключ скопирован. Открой скрипт ниже.';}catch{$('syncToken').type='text';$('syncToken').select();$('copied14').textContent='Скопируй выделенный ключ и закрой окно. Не показывай его другим.';}};
+$('syncRevoke').onclick=()=>work(async()=>{
+ if(!confirm('Остановить отправку покупок из «Команд»?'))return;
+ const s=await active();await send(s,'/rest/v1/rpc/ff_pair',{p_account:null},true);
+ clearSecret();localStorage.setItem(sk,JSON.stringify({...s,account:''}));paint();stage(2);status('Ключ отозван.');
+});
+$('syncLogout').onclick=()=>work(async()=>{
+ const s=get();localStorage.removeItem(sk);clearSecret();paint();stage(2);status('Выполнен выход. Ключ команды остаётся действующим.');
+ if(s)try{await send(s,'/auth/v1/logout?scope=local',{},true);}catch{status('Выполнен локальный выход. Ключ команды остаётся действующим.');}
+});
+if(get())$('startBeta').textContent='Покупки из Wallet';
+function sync(){if(get()&&!readFailed&&(!$('syncDialog').open||$('syncSetup').hidden))work(pull);}
+$('syncNow').onclick=sync;
+window.addEventListener('online',sync);
+window.addEventListener('pageshow',sync);
+window.addEventListener('focus',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+setInterval(()=>{if(!document.hidden)sync();},60000);
+sync();
+})();
+
+</script></body></html>
