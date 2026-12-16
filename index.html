@@ -84,21 +84,21 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 main{max-width:520px;padding-left:20px;padding-right:20px} header{margin-bottom:24px} header .muted{font-size:10px;letter-spacing:2px;font-weight:700} h1{font-size:38px;letter-spacing:-2px} h2{font-size:22px} .card{border-radius:23px;box-shadow:0 2px 12px #00000006;border:1px solid var(--line)} .balance{background:linear-gradient(132deg,#202735,#101318 65%,#39485c);border:0;min-height:178px;padding:24px;box-shadow:0 12px 24px #10182722;position:relative;overflow:hidden} .balance:after{content:'';position:absolute;width:210px;height:210px;border:1px solid #ffffff19;border-radius:50%;right:-70px;top:-88px;pointer-events:none;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06} .balance .muted{color:#d2dae6} .big{font-size:clamp(34px,9vw,46px);font-weight:680;letter-spacing:-2px;font-variant-numeric:tabular-nums} .grid .card{padding:16px} .amount{font-variant-numeric:tabular-nums} button{border-radius:15px} .tabbar{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)} .tabbar button[aria-current=page]{border-radius:14px} .account{border-radius:22px;box-shadow:0 5px 14px #00000012} .icon{border-radius:15px} .bankPanel{margin-top:14px;display:flex;align-items:center;gap:12px} .bankPanel .item strong{display:block;margin-bottom:4px} .bankPanel .plain{white-space:nowrap} textarea{font:inherit;width:100%;min-height:120px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px} .importRow{padding:12px 0;border-bottom:1px solid var(--line)} .importRow label{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--text)} .importRow input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--blue)} .importRow select{margin-top:6px;font-size:14px;min-height:40px} #importDialog{width:min(500px,calc(100% - 24px))} #importStatus,#merchantHint{line-height:1.4} .bankLabel{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
 
 .walletPanel{margin-top:0}.walletPanel .icon{background:#17191e;color:#fff;font-size:24px}.walletPanel .item{min-width:0}.walletPanel .plain{white-space:nowrap;flex-shrink:0}.walletInfo{padding:12px;background:var(--bg);border-radius:14px;margin:10px 0;line-height:1.5}.walletInfo summary{font-weight:650;cursor:pointer}.walletInfo pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.walletInfo p{font-size:13px}.walletPanel button{min-height:44px} #walletDialog textarea{min-height:100px} #walletDialog .secondary{margin-top:8px} #walletDialog .hint{overflow-wrap:anywhere}
-</style></head>
+#autoReport{border:1px solid var(--blue);line-height:1.5;overflow-wrap:anywhere}#autoReport strong{display:block}#autoReport button{margin:8px 12px 0 0}#autoInfo{color:var(--blue)}#autoLink[hidden],#autoReport[hidden],#autoOff[hidden]{display:none}.walletInfo p{line-height:1.45}input[type=date]{min-width:0;max-width:100%}</style></head>
 <body><main>
 <header><div><div class="muted">ЛИЧНЫЕ ФИНАНСЫ</div><h1>FinFlow<span style="color:var(--blue)">.</span></h1></div><button class="plain" id="export">CSV ↓</button></header>
-<div id="saveWarning" role="alert" hidden></div>
+<div class="card" id="autoReport" role="status" hidden></div><div id="saveWarning" role="alert" hidden></div>
 <div class="page" id="pageHome"><section class="card balance"><div class="muted">Общий баланс</div><div class="big" id="balance">0 ₸</div><div class="muted">На всех счетах</div></section>
 <div class="linkrow"><h2>За месяц</h2><input type="month" class="month" id="month" aria-label="Выбрать месяц"></div>
 <div class="grid"><section class="card"><div class="muted">↙ Доходы</div><div class="amount green" id="income">0 ₸</div></section><section class="card"><div class="muted">↗ Расходы</div><div class="amount red" id="expense">0 ₸</div></section></div>
 <button class="wide" id="add">＋ Добавить операцию</button>
 <button class="wide secondary" id="transfer" style="margin-top:8px">⇄ Перевести между счетами</button>
-<section class="card bankPanel"><div class="icon" aria-hidden="true">⇩</div><div class="item"><div class="bankLabel">Банки · локальный импорт</div><strong>Импорт операций</strong><div class="muted">PDF / CSV · Автокатегории</div></div><button class="plain" id="bankImport" type="button">Открыть</button></section><section class="card bankPanel walletPanel"><div class="icon" aria-hidden="true"></div><div class="item"><div class="bankLabel">Apple Pay · через Команды</div><strong>Добавить покупку</strong><div class="muted">Локальный импорт с подтверждением</div></div><button class="plain" id="walletOpen" type="button">Открыть</button></section><h2>История операций</h2><section class="card" id="history"></section></div>
+<section class="card bankPanel"><div class="icon" aria-hidden="true">⇩</div><div class="item"><div class="bankLabel">Банки · локальный импорт</div><strong>Импорт операций</strong><div class="muted">PDF / CSV · Автокатегории</div></div><button class="plain" id="bankImport" type="button">Открыть</button></section><section class="card bankPanel walletPanel"><div class="icon" aria-hidden="true"></div><div class="item"><div class="bankLabel">Apple Pay · через Команды</div><strong>Добавить покупку</strong><div class="muted">Автозапись и ручной импорт</div></div><button class="plain" id="walletOpen" type="button">Открыть</button></section><h2>История операций</h2><section class="card" id="history"></section></div>
 <div class="page" id="pageAccounts" hidden><div class="linkrow accountTitle"><h2 class="sectionTitle">Мои счета</h2><button class="plain" id="addAccount">＋ Счёт</button></div><section class="accounts" id="accounts"></section><button class="wide secondary" id="accountTransfer">⇄ Перевести между счетами</button><p class="muted subtle">Счета ведутся вручную. Переводы между ними не считаются расходом или доходом.</p></div>
 <div class="page" id="pageAnalytics" hidden><div class="linkrow"><h2 class="sectionTitle">Аналитика</h2><input type="month" class="month" id="analyticsMonth" aria-label="Месяц аналитики"></div><div class="grid"><section class="card"><div class="muted">Доходы</div><div id="analyticsIncome" class="amount green">0 ₸</div></section><section class="card"><div class="muted">Расходы</div><div id="analyticsExpense" class="amount red">0 ₸</div></section></div><section class="card"><div class="summaryline"><span>Разница за месяц</span><strong id="netMonth">0 ₸</strong></div></section><h2>Куда уходят деньги</h2><section class="card" id="stats"></section></div>
 <div class="page" id="pageGoals" hidden><div class="linkrow"><h2 class="sectionTitle">Мои цели</h2><button class="plain" id="addGoal">＋ Цель</button></div><section class="card balance"><div class="muted">Отмечено в накоплениях</div><div class="big" id="goalTotal">0 ₸</div><div class="muted" id="goalTargetTotal"></div></section><p class="muted subtle">Цели — отдельный ручной учёт накоплений. Они не меняют баланс счетов. Переводы денег отмечай в разделе «Счета».</p><section id="goals"></section></div>
 <div class="page" id="pagePlan" hidden><h2 class="sectionTitle">Планирование</h2><div class="linkrow"><h2>Календарь</h2><input type="month" class="month" id="planMonth" aria-label="Месяц планирования"></div><section class="card"><div id="calendar" class="calendar"></div><div id="dayDetail"></div></section><div class="linkrow"><h2>Бюджеты</h2><button type="button" class="plain" id="addBudget">＋ Лимит</button></div><section id="budgets"></section><div class="linkrow"><h2>Подписки</h2><button type="button" class="plain" id="addSub">＋ Подписка</button></div><section class="card"><div class="muted">Запланировано в месяц</div><div class="amount" id="subTotal">0 ₸</div><p class="muted hint">Платежи не списываются автоматически. Отмечай их после фактической оплаты.</p></section><section id="subs"></section><h2>Настройки</h2><section class="card settingsActions"><label for="themeSelect">Оформление</label><select id="themeSelect"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select><button type="button" class="wide secondary" id="backupExport">Скачать резервную копию</button><button type="button" class="wide secondary" id="backupImport">Восстановить из файла</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted hint">Копия содержит все финансовые данные. Храни её в безопасном месте. Восстановление заменяет текущие данные, а не объединяет их.</p><div class="formError" id="backupStatus" role="status"></div></section></div>
-<div class="footer">FinFlow · v0.9 · Локальный режим · Без аккаунта</div>
+<div class="footer">FinFlow · v1.0 · Локальный режим · Без аккаунта</div>
 </main>
 <nav class="tabbar" aria-label="Разделы приложения">
 <button type="button" data-page="Home" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
@@ -128,12 +128,20 @@ main{max-width:520px;padding-left:20px;padding-right:20px} header{margin-bottom:
 <dialog id="contributionDialog"><form id="contributionForm"><div class="sheethead"><h2>Пополнить цель</h2><button class="plain" type="button" id="contributionCancel">Закрыть</button></div><p id="contributionName"></p><label for="contributionAmount">Сумма, ₸</label><input id="contributionAmount" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" required><p class="muted hint">Меняет только прогресс цели, не баланс счетов.</p><div class="goalError" id="contributionError" role="alert"></div><button class="wide" type="submit">Пополнить</button></form></dialog>
 <dialog id="budgetDialog"><form id="budgetForm"><div class="sheethead"><h2>Лимит расходов</h2><button type="button" class="plain" id="budgetCancel">Закрыть</button></div><label for="budgetCategory">Категория</label><select id="budgetCategory" required></select><label for="budgetAmount">Лимит, ₸</label><input type="number" id="budgetAmount" min="0.01" max="999999999" step="0.01" required><div class="formError" id="budgetError"></div><button type="submit" class="wide">Сохранить</button><button type="button" id="budgetRemove" class="plain danger wide" hidden>Удалить лимит</button></form></dialog>
 <dialog id="subDialog"><form id="subForm"><div class="sheethead"><h2>Подписка</h2><button type="button" class="plain" id="subCancel">Закрыть</button></div><label for="subName">Название</label><input id="subName" maxlength="60" required><label for="subAmount">Сумма в месяц, ₸</label><input type="number" id="subAmount" min="0.01" max="999999999" step="0.01" required><label for="subAccount">Счёт оплаты</label><select id="subAccount" required></select><label for="subDue">Следующая дата оплаты</label><input type="date" id="subDue" required><div class="formError" id="subError"></div><button type="submit" class="wide">Сохранить</button><button type="button" id="subRemove" class="plain danger wide" hidden>Удалить подписку</button></form></dialog>
-<dialog id="importDialog"><div class="sheethead"><h2>Импорт операций</h2><button class="plain" type="button" id="importClose">Закрыть</button></div><p class="muted hint">Прямое подключение банков пока недоступно. Выбери PDF-выписку (первый поддерживаемый формат — Kaspi Gold), CSV или TXT. Файл обрабатывается на устройстве, без отправки в банк или на сервер. Перед сохранением сверь операции и начальный баланс счёта.</p><label for="importAccount">Счёт</label><select id="importAccount"></select><label for="bankFile">PDF, CSV или TXT</label><input id="bankFile" type="file" accept=".pdf,.csv,.txt,application/pdf,text/plain,text/csv"><p class="muted hint" id="pdfInfo" role="status"></p><label for="bankText">Текст операций</label><textarea id="bankText" placeholder="2026-12-16; -4500; Magnum&#10;2026-12-16; -1250; Yandex Go"></textarea><p class="muted hint">Формат: дата; сумма со знаком; магазин. Можно вставить строки вида 16.12.26 − 4 500,00 ₸ Покупка Magnum. Переводы и неоднозначные строки проверь отдельно.</p><button class="wide secondary" id="importPreview" type="button">Распознать</button><p class="muted" id="importStatus" role="status"></p><div id="importList"></div><button class="wide" id="importSave" type="button" disabled>Добавить выбранные</button></dialog><dialog id="walletDialog"><form id="walletForm"><div class="sheethead"><h2>Apple Pay</h2><button class="plain" type="button" id="walletClose">Закрыть</button></div><p class="muted hint">Вставь данные из «Команд» или открой сохранённый JSON. Это не подключение к банку. Проверь факт списания перед сохранением.</p><label for="walletText">Данные покупки</label><textarea id="walletText" placeholder='{"amount":4850,"merchant":"Magnum","currency":"KZT","date":"2026-12-16"}'></textarea><button class="wide secondary" type="button" id="walletFileButton">Открыть файл JSON</button><input type="file" id="walletFile" accept=".json,.txt,application/json,text/plain" hidden><button class="wide secondary" type="button" id="walletExample">Подставить тестовый пример</button><button class="wide" type="submit" style="margin-top:12px">Проверить покупку</button><p id="walletStatus" class="formError" role="status"></p><details class="walletInfo"><summary>Настройка «Команд» на iPhone</summary><p>Автоматизация → Транзакция → выбери карту. Если доступны сумма и магазин, создай словарь с полями amount (число в тенге), merchant (текст), currency (KZT), date (ГГГГ-ММ-ДД). Преобразуй словарь в текст и скопируй в буфер или сохрани как JSON в «Файлы». Затем открой FinFlow и импортируй покупку. Если нужное поле отсутствует, введи его вручную. Данные карты и пароли не нужны.</p><pre>{"amount":4850,"merchant":"Magnum","currency":"KZT","date":"2026-12-16"}</pre><p>Не отправляй данные через URL. Буфер может быть перезаписан; файл удобнее для сохранения нескольких покупок. Не сохраняй одну покупку дважды. Не все операции Apple Pay запускают автоматизацию.</p></details></form></dialog>
+<dialog id="importDialog"><div class="sheethead"><h2>Импорт операций</h2><button class="plain" type="button" id="importClose">Закрыть</button></div><p class="muted hint">Прямое подключение банков пока недоступно. Выбери PDF-выписку (первый поддерживаемый формат — Kaspi Gold), CSV или TXT. Файл обрабатывается на устройстве, без отправки в банк или на сервер. Перед сохранением сверь операции и начальный баланс счёта.</p><label for="importAccount">Счёт</label><select id="importAccount"></select><label for="bankFile">PDF, CSV или TXT</label><input id="bankFile" type="file" accept=".pdf,.csv,.txt,application/pdf,text/plain,text/csv"><p class="muted hint" id="pdfInfo" role="status"></p><label for="bankText">Текст операций</label><textarea id="bankText" placeholder="2026-12-16; -4500; Magnum&#10;2026-12-16; -1250; Yandex Go"></textarea><p class="muted hint">Формат: дата; сумма со знаком; магазин. Можно вставить строки вида 16.12.26 − 4 500,00 ₸ Покупка Magnum. Переводы и неоднозначные строки проверь отдельно.</p><button class="wide secondary" id="importPreview" type="button">Распознать</button><p class="muted" id="importStatus" role="status"></p><div id="importList"></div><button class="wide" id="importSave" type="button" disabled>Добавить выбранные</button></dialog><dialog id="walletDialog"><form id="walletForm"><div class="sheethead"><h2>Apple Pay</h2><button class="plain" type="button" id="walletClose">Закрыть</button></div><details class="walletInfo" id="autoSetup" open><summary>Автозапись из «Команд»</summary>
+<p>Настраивай в обычной вкладке браузера, в котором открываются ссылки. Проверь, что здесь видна твоя история. У иконки на экране «Домой» может быть отдельная база.</p>
+<label for="autoAccount">Счёт для одной карты в тенге</label><select id="autoAccount"></select>
+<p id="autoInfo" role="status"></p>
+<button type="button" class="wide" id="autoOn">Включить и скопировать ссылку</button><input readonly hidden id="autoLink" aria-label="Начало ссылки">
+<button type="button" class="plain" id="autoOff">Отключить автозапись</button>
+<p>В «Командах» после текста покупки добавь кодирование Base64 без переносов. В новом блоке «Текст» вставь начало ссылки и сразу за точкой переменную Base64. Затем добавь «Открыть URL-адреса».</p>
+<p>Ссылка личная. Не делись ею. Данные после # может сохранить браузер в истории. FinFlow убирает их из адреса при открытии. Расход записывается без подтверждения. Сверяй списания с банком.</p></details>
+<h3>Ручной импорт</h3><label for="walletText">Данные покупки</label><textarea id="walletText" placeholder='{"amount":4850,"merchant":"Magnum","currency":"KZT","date":"2026-12-16"}'></textarea><button class="wide secondary" type="button" id="walletFileButton">Открыть файл JSON</button><input type="file" id="walletFile" accept=".json,.txt,application/json,text/plain" hidden><button class="wide secondary" type="button" id="walletExample">Подставить тестовый пример</button><button class="wide" type="submit" style="margin-top:12px">Проверить покупку</button><p id="walletStatus" class="formError" role="status"></p></form></dialog>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const key = 'finflow.state.v2', legacyKey = 'finflow.transactions.v1';
-const cats = {expense:['🍔 Еда','🚌 Транспорт','🛍 Покупки','📚 Учёба','🎮 Развлечения','📱 Подписки','🏠 Дом','💊 Здоровье','🛒 Продукты','☕ Кафе и рестораны','💻 Электроника','💄 Косметика','📦 Другое'],income:['💼 Зарплата','🎁 Подарки','💳 Подработка','📦 Другое']};
+const cats = {expense:['🍔 Еда','🚌 Транспорт','🛍 Покупки','📚 Учёба','🎮 Развлечения','📱 Подписки','🏠 Дом','💊 Здоровье','🛒 Продукты','☕ Кафе и рестораны','💻 Электроника','💄 Косметика','🎁 Подарки','📦 Другое'],income:['💼 Зарплата','🎁 Подарки','💳 Подработка','📦 Другое']};
 const palette = ['#007aff','#34c759','#ff9500','#af52de','#ff2d55','#5ac8fa','#a2845e','#5856d6','#8e8e93'];
 const defaults = () => [{id:'kaspi',name:'Kaspi Gold',opening:0},{id:'halyk',name:'Halyk',opening:0},{id:'freedom',name:'Freedom Bank',opening:0},{id:'cash',name:'Наличные',opening:0},{id:'savings',name:'Накопления',opening:0}];
 let plan={budgets:[],subs:[],theme:"system"}, editingBudget=null, editingSub=null, selectedDay="";
@@ -397,13 +405,13 @@ function parseWalletPurchase(text){
  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Ожидается одна покупка.');
  if(typeof d.currency!=='string'||!['KZT','₸'].includes(d.currency.trim().toUpperCase()))throw Error('Поддерживаются только покупки в тенге (KZT).');
  if(!['number','string'].includes(typeof d.amount))throw Error('Укажи сумму покупки.');
- const amount=importAmount(String(d.amount));if(!positive(amount))throw Error('Сумма покупки должна быть положительной, не более двух знаков после запятой.');
+ if(/[^0-9+.,\s₸]/u.test(String(d.amount).replace(/KZT/gi,'')))throw Error('Проверь сумму и валюту.');const amount=importAmount(String(d.amount));if(!positive(amount))throw Error('Сумма покупки должна быть положительной, не более двух знаков после запятой.');
  if(typeof d.merchant!=='string'||!d.merchant.trim()||d.merchant.trim().length>120)throw Error('Укажи название магазина (до 120 символов).');
  if(!validDate(d.date))throw Error('Дата должна быть в формате ГГГГ-ММ-ДД.');
  const merchant=d.merchant.trim();
  const label=typeof d.category==='string'?d.category.trim():'';
  const key=normalizeMerchant(label).replace(/ё/g,'е');
- const chosen=cats.expense.find(c=>normalizeMerchant(c).replace(/ё/g,'е')===key);
+ const chosen=key==='образование'?'📚 Учёба':cats.expense.find(c=>normalizeMerchant(c).replace(/ё/g,'е')===key);
  return {amount,merchant,date:d.date,kind:'expense',category:chosen||(label?'📦 Другое':classifyMerchant(merchant)),chosen:!!chosen,unknown:label&&!chosen?label:''};
 }
 function reviewWalletPurchase(r){
@@ -412,7 +420,7 @@ function reviewWalletPurchase(r){
  // Require the user to select an account rather than silently assigning a card.
  const blank=el('option','','Выбери счёт оплаты');blank.value='';blank.disabled=true;$('account').append(blank);$('account').value='';
 }
-$('walletOpen').onclick=()=>{$('walletText').value='';$('walletStatus').textContent='';$('walletFile').value='';$('walletDialog').showModal();};
+$('walletOpen').onclick=()=>{$('walletText').value='';$('walletStatus').textContent='';$('walletFile').value='';$('walletDialog').showModal();try{settings();}catch{$('autoInfo').textContent='Хранилище недоступно.';}};
 $('walletClose').onclick=()=>$('walletDialog').close();
 $('walletExample').onclick=()=>{$('walletText').value=JSON.stringify({amount:4850,merchant:'Magnum',currency:'KZT',category:'🛒 Продукты',date:today()},null,2);$('walletStatus').textContent='Это тестовые данные. Не сохраняй как реальную покупку.';};
 $('walletFileButton').onclick=()=>$('walletFile').click();
@@ -420,5 +428,86 @@ $('walletFile').onchange=async()=>{const f=$('walletFile').files[0];$('walletFil
 $('walletForm').onsubmit=e=>{e.preventDefault();try{reviewWalletPurchase(parseWalletPurchase($('walletText').value));}catch(e){$('walletStatus').textContent=e.message;}};
 
 applyTheme();render();
+const autoKey='finflow.autopay.v1';
+function pair(){
+ const p=JSON.parse(localStorage.getItem(autoKey)||'null');
+ return p&&/^[0-9a-f]{48}$/.test(p.token)&&accounts.some(a=>a.id===p.id)?p:null;
+}
+function settings(){
+ const p=pair();
+ $('autoAccount').replaceChildren(new Option('Выбери счёт',''),...accounts.map(a=>new Option(a.name,a.id)));
+ $('autoAccount').value=p?.id||'';
+ $('autoOff').hidden=!p;
+ $('autoLink').hidden=true;
+ $('autoInfo').textContent=p?'Включено для счёта «'+accountName(p.id)+'».':'Автозапись выключена.';
+}
+$('autoOn').onclick=async()=>{
+ try{
+ const id=$('autoAccount').value;
+ if(navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)throw Error('Открой сайт в обычном браузере. Если история отличается, сначала перенеси её через резервную копию.');
+ if(!accounts.some(a=>a.id===id)||readFailed)throw Error('Сначала выбери доступный счёт.');
+ let p=pair();
+ if(p&&p.id!==id&&!confirm('Заменить привязку? Старая ссылка перестанет работать.'))return;
+ if(!p||p.id!==id){
+ const token=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+ p={id,token};localStorage.setItem(autoKey,JSON.stringify(p));
+ }
+ settings();
+ const prefix=location.origin+location.pathname+'#ff1='+p.token+'.';
+ $('autoLink').value=prefix;
+ try{await navigator.clipboard.writeText(prefix);$('autoInfo').textContent='Начало ссылки скопировано. Добавь сразу за точкой результат Base64.';}
+ catch{$('autoLink').hidden=false;$('autoLink').select();$('autoInfo').textContent='Скопируй начало ссылки целиком, включая точку.';}
+ }catch(e){$('autoInfo').textContent=e.message;}
+};
+$('autoOff').onclick=()=>{localStorage.removeItem(autoKey);settings();};
+function reportAuto(msg,item){
+ const box=$('autoReport');box.hidden=false;box.replaceChildren(el('strong','',msg));
+ if(item){
+ const edit=el('button','plain','Изменить');edit.type='button';edit.onclick=()=>{const cur=tx.find(x=>x.id===item.id);if(cur)open(cur);box.hidden=true;};box.append(edit);
+ }
+ const close=el('button','plain','Закрыть');close.onclick=()=>box.hidden=true;box.append(close);
+}
+function refreshData(){
+ const d=validateState(JSON.parse(localStorage.getItem(key)));
+ accounts=d.accounts;tx=d.tx;plan=d.plan;goals=d.goals;
+}
+function recordAuto(raw){
+ if(readFailed)throw Error('Хранилище недоступно.');
+ refreshData();
+ const p=pair();
+ if(!p||!raw.startsWith(p.token+'.'))throw Error('Открой FinFlow в том же браузере и заново скопируй ссылку для этого счёта.');
+ let text;
+ try{
+ const data=decodeURIComponent(raw.slice(49)).replace(/\s/g,'');
+ if(!data||data.length>24000)throw Error();
+ text=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
+ }catch{throw Error('Проверь, что после точки стоит результат кодирования Base64.');}
+ const r=parseWalletPurchase(text);
+ if(!r.chosen)throw Error('Проверь категорию в «Командах».');
+ if(r.date!==today())throw Error('Для автозаписи нужна сегодняшняя дата. Проверь формат yyyy-MM-dd.');
+ const item={id:uid(),kind:'expense',date:r.date,merchant:r.merchant,category:r.category,amount:r.amount,account:p.id,note:'Apple Pay',autoAt:Date.now()};
+ const dup=tx.find(t=>t.kind==='expense'&&t.date===item.date&&t.account===p.id&&t.amount===r.amount&&normalizeMerchant(t.merchant||'')===normalizeMerchant(r.merchant));
+ if(dup)return {item:dup,duplicate:true};
+ if(!persist([...tx,item]))throw Error('Не удалось записать расход.');
+ return {item};
+}
+async function receive(){
+ if(!location.hash.startsWith('#ff1='))return;
+ const raw=location.hash.slice(5);
+ history.replaceState(null,'',location.pathname+location.search);
+ let result;
+ try{result=navigator.locks?await navigator.locks.request('finflow-auto',()=>recordAuto(raw)):recordAuto(raw);}
+ catch(e){reportAuto('Расход не добавлен. '+e.message);return;}
+ const {item,duplicate}=result;
+ $('month').value=item.date.slice(0,7);showPage('Home');render();
+ reportAuto((duplicate?'Похожая покупка уже есть. Повтор пропущен. Если это вторая покупка, внеси её вручную. ':'Расход записан · ')+money(item.amount)+' · '+item.merchant+' · '+item.category+' · '+accountName(item.account),item);
+}
+window.addEventListener('hashchange',receive);
+window.addEventListener('storage',e=>{
+ if(e.key===key&&e.newValue&&!readFailed){try{refreshData();render();$('autoReport').hidden=true;}catch{readFailed=true;warn('Ошибка обновления. Перезагрузи страницу.');}}
+});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!readFailed){try{refreshData();render();}catch{readFailed=true;warn('Перезагрузи страницу.');}receive();}});
+receive();
+
 if('serviceWorker'  in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
