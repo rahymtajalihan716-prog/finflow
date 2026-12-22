@@ -84,16 +84,50 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 main{max-width:520px;padding-left:20px;padding-right:20px} header{margin-bottom:24px} header .muted{font-size:10px;letter-spacing:2px;font-weight:700} h1{font-size:38px;letter-spacing:-2px} h2{font-size:22px} .card{border-radius:23px;box-shadow:0 2px 12px #00000006;border:1px solid var(--line)} .balance{background:linear-gradient(132deg,#202735,#101318 65%,#39485c);border:0;min-height:178px;padding:24px;box-shadow:0 12px 24px #10182722;position:relative;overflow:hidden} .balance:after{content:'';position:absolute;width:210px;height:210px;border:1px solid #ffffff19;border-radius:50%;right:-70px;top:-88px;pointer-events:none;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06} .balance .muted{color:#d2dae6} .big{font-size:clamp(34px,9vw,46px);font-weight:680;letter-spacing:-2px;font-variant-numeric:tabular-nums} .grid .card{padding:16px} .amount{font-variant-numeric:tabular-nums} button{border-radius:15px} .tabbar{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)} .tabbar button[aria-current=page]{border-radius:14px} .account{border-radius:22px;box-shadow:0 5px 14px #00000012} .icon{border-radius:15px} .bankPanel{margin-top:14px;display:flex;align-items:center;gap:12px} .bankPanel .item strong{display:block;margin-bottom:4px} .bankPanel .plain{white-space:nowrap} textarea{font:inherit;width:100%;min-height:120px;resize:vertical;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px} .importRow{padding:12px 0;border-bottom:1px solid var(--line)} .importRow label{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--text)} .importRow input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--blue)} .importRow select{margin-top:6px;font-size:14px;min-height:40px} #importDialog{width:min(500px,calc(100% - 24px))} #importStatus,#merchantHint{line-height:1.4} .bankLabel{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
 
 .walletPanel{margin-top:0}.walletPanel .icon{background:#17191e;color:#fff;font-size:24px}.walletPanel .item{min-width:0}.walletPanel .plain{white-space:nowrap;flex-shrink:0}.walletInfo{padding:12px;background:var(--bg);border-radius:14px;margin:10px 0;line-height:1.5}.walletInfo summary{font-weight:650;cursor:pointer}.walletInfo pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.walletInfo p{font-size:13px}.walletPanel button{min-height:44px} #walletDialog textarea{min-height:100px} #walletDialog .secondary{margin-top:8px} #walletDialog .hint{overflow-wrap:anywhere}
-#autoReport{border:1px solid var(--blue);line-height:1.5;overflow-wrap:anywhere}#autoReport strong{display:block}#autoReport button{margin:8px 12px 0 0}#autoInfo{color:var(--blue)}#autoLink[hidden],#autoReport[hidden],#autoOff[hidden]{display:none}.walletInfo p{line-height:1.45}input[type=date]{min-width:0;max-width:100%}#syncDialog [hidden]{display:none!important}#syncDialog input,#syncDialog select{display:block;width:100%;min-width:0}#syncDialog button.wide{margin:15px 0}#syncDialog{overflow-wrap:anywhere}#syncMsg{color:var(--blue)}#syncDialog label{margin-top:12px;display:block}</style></head>
+#autoReport{border:1px solid var(--blue);line-height:1.5;overflow-wrap:anywhere}#autoReport strong{display:block}#autoReport button{margin:8px 12px 0 0}#autoInfo{color:var(--blue)}#autoLink[hidden],#autoReport[hidden],#autoOff[hidden]{display:none}.walletInfo p{line-height:1.45}input[type=date]{min-width:0;max-width:100%}#syncDialog [hidden]{display:none!important}#syncDialog input,#syncDialog select{display:block;width:100%;min-width:0}#syncDialog button.wide{margin:15px 0}#syncDialog{overflow-wrap:anywhere}#syncMsg{color:var(--blue)}#syncDialog label{margin-top:12px;display:block}
+/* Monthly expense breakdown, using existing accounts and transactions. */
+.spendPanel{padding:16px;margin-bottom:12px}
+.spendHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.spendHeader h2{font-size:17px;margin:0}
+.spendRow{display:grid;grid-template-columns:10px minmax(0,1fr) auto 10px;align-items:center;gap:10px;width:100%;padding:11px 0;text-align:left;border-radius:8px;background:transparent!important;color:var(--text)!important;border-bottom:1px solid var(--line);font-size:14px}
+.spendRow:last-child{border-bottom:0}
+.spendRow[aria-pressed=true]{background:var(--bg)!important}
+.spendDot{width:9px;height:9px;border-radius:50%;background:#8993a5}
+.spendDot.kaspi{background:#e53c43}.spendDot.freedom{background:#42b63b}.spendDot.halyk{background:#008568}.spendDot.cash{background:#43895e}.spendDot.savings{background:#6379c8}
+.spendName{overflow-wrap:anywhere}
+.spendValue{font-variant-numeric:tabular-nums;text-align:right;max-width:40vw;overflow-wrap:anywhere}
+.spendArrow{color:var(--muted);font-size:19px;font-weight:400}
+.historyHeading{margin-top:24px;margin-bottom:12px;align-items:center}
+.historyHeading h2{margin:0;min-width:0}
+#historyFilter{max-width:46%;min-height:36px;padding:6px;font-size:13px}
+#historyTitle{scroll-margin-top:16px}
+.account.freedom{background:linear-gradient(145deg,#23782c,#387e35)}
+.accountSpent{font-size:12px;color:#fff;overflow-wrap:anywhere}
+ .settingsConnections{padding:4px 16px}.connectionRow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.connectionRow:last-child{border-bottom:0}.connectionRow .icon{width:38px;height:38px;font-size:20px}.connectionRow .item strong{display:block;font-size:14px;margin-bottom:4px}.connectionRow .item .muted{font-size:12px;line-height:1.35}.connectionRow .plain{flex-shrink:0;font-size:13px;padding:8px 0;min-height:44px}
+</style></head>
 <body><main>
 <header><div><div class="muted">ЛИЧНЫЕ ФИНАНСЫ</div><h1>FinFlow<span style="color:var(--blue)">.</span></h1></div><button class="plain" id="export">CSV ↓</button></header>
 <div class="card" id="autoReport" role="status" hidden></div><div id="saveWarning" role="alert" hidden></div>
 <div class="page" id="pageHome"><section class="card balance"><div class="muted">Общий баланс</div><div class="big" id="balance">0 ₸</div><div class="muted">На всех счетах</div></section>
 <div class="linkrow"><h2>За месяц</h2><input type="month" class="month" id="month" aria-label="Выбрать месяц"></div>
 <div class="grid"><section class="card"><div class="muted">↙ Доходы</div><div class="amount green" id="income">0 ₸</div></section><section class="card"><div class="muted">↗ Расходы</div><div class="amount red" id="expense">0 ₸</div></section></div>
+<section class="card spendPanel" aria-labelledby="spendTitle"><div class="spendHeader"><h2 id="spendTitle">Расходы по счетам</h2><span class="muted">За месяц</span></div><div id="spendAccounts"></div></section>
 <button class="wide" id="add">＋ Добавить операцию</button>
 <button class="wide secondary" id="transfer" style="margin-top:8px">⇄ Перевести между счетами</button>
-<section class="card bankPanel"><div class="icon" aria-hidden="true">⇩</div><div class="item"><div class="bankLabel">Банки · локальный импорт</div><strong>Импорт операций</strong><div class="muted">PDF / CSV · Автокатегории</div></div><button class="plain" id="bankImport" type="button">Открыть</button></section><section class="card bankPanel"><div class="icon">↻</div><div class="item"><div class="bankLabel">Apple Pay · без Safari</div><strong>Синхронизация</strong><div id="syncLine" class="muted" role="status">Не подключена</div></div><button class="plain" id="syncOpen">Открыть</button></section>
+
+
+<section class="card bankPanel"><div class="icon" aria-hidden="true">⇩</div><div class="item"><strong>Импорт операций</strong><div class="muted">PDF / CSV · Автокатегории</div></div><button class="plain" id="bankImport" type="button">Открыть</button></section>
+<div class="linkrow historyHeading" id="historyTitle"><h2>История операций</h2><select id="historyFilter" aria-label="Фильтр истории по счёту"><option value="">Все счета</option></select></div><section class="card" id="history"></section></div>
+<div class="page" id="pageAccounts" hidden><div class="linkrow accountTitle"><h2 class="sectionTitle">Мои счета</h2><button class="plain" id="addAccount">＋ Счёт</button></div><section class="accounts" id="accounts"></section><button class="wide secondary" id="accountTransfer">⇄ Перевести между счетами</button><p class="muted subtle">Счета ведутся вручную. Переводы между ними не считаются расходом или доходом.</p></div>
+<div class="page" id="pageAnalytics" hidden><div class="linkrow"><h2 class="sectionTitle">Аналитика</h2><input type="month" class="month" id="analyticsMonth" aria-label="Месяц аналитики"></div><div class="grid"><section class="card"><div class="muted">Доходы</div><div id="analyticsIncome" class="amount green">0 ₸</div></section><section class="card"><div class="muted">Расходы</div><div id="analyticsExpense" class="amount red">0 ₸</div></section></div><section class="card"><div class="summaryline"><span>Разница за месяц</span><strong id="netMonth">0 ₸</strong></div></section><h2>Куда уходят деньги</h2><section class="card" id="stats"></section></div>
+<div class="page" id="pageGoals" hidden><div class="linkrow"><h2 class="sectionTitle">Мои цели</h2><button class="plain" id="addGoal">＋ Цель</button></div><section class="card balance"><div class="muted">Отмечено в накоплениях</div><div class="big" id="goalTotal">0 ₸</div><div class="muted" id="goalTargetTotal"></div></section><p class="muted subtle">Цели — отдельный ручной учёт накоплений. Они не меняют баланс счетов. Переводы денег отмечай в разделе «Счета».</p><section id="goals"></section></div>
+<div class="page" id="pagePlan" hidden><h2 class="sectionTitle">Планирование</h2><div class="linkrow"><h2>Календарь</h2><input type="month" class="month" id="planMonth" aria-label="Месяц планирования"></div><section class="card"><div id="calendar" class="calendar"></div><div id="dayDetail"></div></section><div class="linkrow"><h2>Бюджеты</h2><button type="button" class="plain" id="addBudget">＋ Лимит</button></div><section id="budgets"></section><div class="linkrow"><h2>Подписки</h2><button type="button" class="plain" id="addSub">＋ Подписка</button></div><section class="card"><div class="muted">Запланировано в месяц</div><div class="amount" id="subTotal">0 ₸</div><p class="muted hint">Платежи не списываются автоматически. Отмечай их после фактической оплаты.</p></section><section id="subs"></section><h2>Настройки</h2><section class="card settingsActions"><label for="themeSelect">Оформление</label><select id="themeSelect"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select><button type="button" class="wide secondary" id="backupExport">Скачать резервную копию</button><button type="button" class="wide secondary" id="backupImport">Восстановить из файла</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted hint">Копия содержит все финансовые данные. Храни её в безопасном месте. Восстановление заменяет текущие данные, а не объединяет их.</p><div class="formError" id="backupStatus" role="status"></div></section><h2>Подключения</h2>
+<section class="card settingsConnections" aria-label="Подключения">
+<div class="connectionRow"><div class="icon" aria-hidden="true">↻</div><div class="item"><strong>Синхронизация Apple Pay</strong><div id="syncLine" class="muted" role="status">Не подключена</div></div><button class="plain" id="syncOpen" type="button">Открыть</button></div>
+
+<div class="connectionRow"><div class="icon" aria-hidden="true">＋</div><div class="item"><strong>Добавить покупку</strong><div class="muted">Ручной ввод через Safari</div></div><button class="plain" id="walletOpen" type="button">Открыть</button></div>
+</section>
+</div>
 <dialog id="syncDialog"><div class="sheethead"><h2>Покупки из Wallet</h2><button id="syncClose" class="plain">Закрыть</button></div>
 <p class="muted hint">После настройки «Команды» отправят сумму, магазин, дату и категорию в твой проект Supabase. Старая история останется здесь. Используй один профиль на устройстве.</p>
 <div id="syncLogin"><label for="syncHost">Адрес проекта Supabase</label><input id="syncHost" placeholder="https://….supabase.co" autocapitalize="none" type="url">
@@ -113,12 +147,7 @@ main{max-width:520px;padding-left:20px;padding-right:20px} header{margin-bottom:
 <button class="plain" id="syncRevoke">Отозвать ключ</button> <button class="plain" id="syncLogout">Выйти</button>
 <p class="muted hint">При выходе локальные записи сохраняются. Изменение и удаление расходов на телефоне не меняет серверную историю.</p></div>
 <p role="status" id="syncMsg"></p></dialog>
-<section class="card bankPanel walletPanel"><div class="icon" aria-hidden="true"></div><div class="item"><div class="bankLabel">Apple Pay · через Команды</div><strong>Добавить покупку</strong><div class="muted">Прежний способ через Safari</div></div><button class="plain" id="walletOpen" type="button">Открыть</button></section><h2>История операций</h2><section class="card" id="history"></section></div>
-<div class="page" id="pageAccounts" hidden><div class="linkrow accountTitle"><h2 class="sectionTitle">Мои счета</h2><button class="plain" id="addAccount">＋ Счёт</button></div><section class="accounts" id="accounts"></section><button class="wide secondary" id="accountTransfer">⇄ Перевести между счетами</button><p class="muted subtle">Счета ведутся вручную. Переводы между ними не считаются расходом или доходом.</p></div>
-<div class="page" id="pageAnalytics" hidden><div class="linkrow"><h2 class="sectionTitle">Аналитика</h2><input type="month" class="month" id="analyticsMonth" aria-label="Месяц аналитики"></div><div class="grid"><section class="card"><div class="muted">Доходы</div><div id="analyticsIncome" class="amount green">0 ₸</div></section><section class="card"><div class="muted">Расходы</div><div id="analyticsExpense" class="amount red">0 ₸</div></section></div><section class="card"><div class="summaryline"><span>Разница за месяц</span><strong id="netMonth">0 ₸</strong></div></section><h2>Куда уходят деньги</h2><section class="card" id="stats"></section></div>
-<div class="page" id="pageGoals" hidden><div class="linkrow"><h2 class="sectionTitle">Мои цели</h2><button class="plain" id="addGoal">＋ Цель</button></div><section class="card balance"><div class="muted">Отмечено в накоплениях</div><div class="big" id="goalTotal">0 ₸</div><div class="muted" id="goalTargetTotal"></div></section><p class="muted subtle">Цели — отдельный ручной учёт накоплений. Они не меняют баланс счетов. Переводы денег отмечай в разделе «Счета».</p><section id="goals"></section></div>
-<div class="page" id="pagePlan" hidden><h2 class="sectionTitle">Планирование</h2><div class="linkrow"><h2>Календарь</h2><input type="month" class="month" id="planMonth" aria-label="Месяц планирования"></div><section class="card"><div id="calendar" class="calendar"></div><div id="dayDetail"></div></section><div class="linkrow"><h2>Бюджеты</h2><button type="button" class="plain" id="addBudget">＋ Лимит</button></div><section id="budgets"></section><div class="linkrow"><h2>Подписки</h2><button type="button" class="plain" id="addSub">＋ Подписка</button></div><section class="card"><div class="muted">Запланировано в месяц</div><div class="amount" id="subTotal">0 ₸</div><p class="muted hint">Платежи не списываются автоматически. Отмечай их после фактической оплаты.</p></section><section id="subs"></section><h2>Настройки</h2><section class="card settingsActions"><label for="themeSelect">Оформление</label><select id="themeSelect"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select><button type="button" class="wide secondary" id="backupExport">Скачать резервную копию</button><button type="button" class="wide secondary" id="backupImport">Восстановить из файла</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted hint">Копия содержит все финансовые данные. Храни её в безопасном месте. Восстановление заменяет текущие данные, а не объединяет их.</p><div class="formError" id="backupStatus" role="status"></div></section></div>
-<div class="footer">FinFlow · v1.1 · FinFlow</div>
+<div class="footer">FinFlow · v1.1.3 · FinFlow</div>
 </main>
 <nav class="tabbar" aria-label="Разделы приложения">
 <button type="button" data-page="Home" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
@@ -196,6 +225,35 @@ function persist(nextTx=tx,nextAccounts=accounts,nextGoals=goals,nextPlan=plan){
 }
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
 const total=(arr,k)=>arr.reduce((s,t)=>s+(t.kind===k?t.amount:0),0);
+let historyAccount='';
+function monthlySpending(items){
+    const amounts=new Map(accounts.map(a=>[a.id,0]));
+    for(const t of items){if(t.kind==='expense'&&amounts.has(t.account))amounts.set(t.account,amounts.get(t.account)+t.amount);}
+    return amounts;
+}
+function setHistoryAccount(id,scroll=false){
+    historyAccount=id;render();
+    if(scroll)$('historyTitle').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function renderSpending(amounts){
+    if(historyAccount&&!accounts.some(a=>a.id===historyAccount))historyAccount='';
+    const filter=$('historyFilter');
+    filter.replaceChildren(new Option('Все счета',''),...accounts.map(a=>new Option(a.name,a.id)));
+    filter.value=historyAccount;
+    const list=$('spendAccounts');list.replaceChildren();
+    for(const a of accounts){
+        const row=el('button','spendRow');row.type='button';
+        row.setAttribute('aria-pressed',String(historyAccount===a.id));
+        row.setAttribute('aria-label',a.name+': '+money(amounts.get(a.id))+'; показать историю по счёту');
+        const dot=el('span','spendDot '+(['kaspi','freedom','halyk','cash','savings'].includes(a.id)?a.id:''));
+        dot.setAttribute('aria-hidden','true');
+        row.append(dot,el('span','spendName',a.name),el('strong','spendValue',money(amounts.get(a.id))),el('span','spendArrow','›'));
+        row.onclick=()=>setHistoryAccount(a.id,true);
+        list.append(row);
+    }
+}
+$('historyFilter').onchange=()=>setHistoryAccount($('historyFilter').value);
+
 function balances(){
     const map=new Map(accounts.map(a=>[a.id,a.opening]));
     for(const t of tx){map.set(t.account,map.get(t.account)+(t.kind==='income'?t.amount:-t.amount));if(t.kind==='transfer')map.set(t.toAccount,map.get(t.toAccount)+t.amount);}
@@ -205,14 +263,15 @@ function removeTransaction(id){return confirm('Удалить эту опера�
 function render(){
     renderPlan();
     const month=$('month').value,items=tx.filter(t=>!month||t.date.startsWith(month));
-    const inc=total(items,'income'),out=total(items,'expense'),map=balances();
+    const inc=total(items,'income'),out=total(items,'expense'),map=balances(),spent=monthlySpending(items);
+    renderSpending(spent);
     $('balance').textContent=money([...map.values()].reduce((s,n)=>s+n,0));
     $('income').textContent=money(inc);$('expense').textContent=money(out);$('analyticsIncome').textContent=money(inc);$('analyticsExpense').textContent=money(out);$('netMonth').textContent=money(inc-out);$('netMonth').className=inc>=out?'green':'red';$('analyticsMonth').value=month;renderGoals();
     $('accounts').replaceChildren();
     for(const a of accounts){
-        const card=el('div','account '+(['kaspi','halyk','cash','savings'].includes(a.id)?a.id:''));
+        const card=el('div','account '+(['kaspi','halyk','freedom','cash','savings'].includes(a.id)?a.id:''));
         const button=el('button','','Настроить');button.type='button';button.setAttribute('aria-label','Настроить '+a.name);button.onclick=()=>openAccount(a);
-        card.append(el('div','name',a.name),el('div','amount',money(map.get(a.id))),button);$('accounts').append(card);
+        card.append(el('div','name',a.name),el('div','amount',money(map.get(a.id))),el('div','accountSpent','Расходы за месяц: '+money(spent.get(a.id))),button);$('accounts').append(card);
     }
     const stats=$('stats'),history=$('history');stats.replaceChildren();history.replaceChildren();
     const group=new Map();items.filter(t=>t.kind==='expense').forEach(t=>group.set(t.category,(group.get(t.category)||0)+t.amount));
@@ -223,8 +282,9 @@ function render(){
         const box=el('div','stat'),top=el('div','linkrow'),bar=el('div','bar'),fill=el('span');
         const label=el('span','statlabel'),dot=el('span','dot');dot.style.background=palette[i%palette.length];label.append(dot,document.createTextNode(cat));top.append(label,el('strong','',money(n)+' · '+Math.round(n/out*100)+'%'));fill.style.width=(n/out*100)+'%';fill.style.background=palette[i%palette.length];bar.append(fill);box.append(top,bar);stats.append(box);
     });
-    if(!items.length)history.append(el('div','empty','Добавьте первую операцию'));
-    [...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).forEach(t=>{
+    const historyItems=historyAccount?items.filter(t=>t.account===historyAccount||(t.kind==='transfer'&&t.toAccount===historyAccount)):items;
+    if(!historyItems.length)history.append(el('div','empty',historyAccount?'Нет операций по этому счёту за месяц':'Операций за этот месяц пока нет'));
+    [...historyItems].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).forEach(t=>{
         const isTransfer=t.kind==='transfer',row=el('div','row'),icon=el('div','icon',isTransfer?'⇄':t.category.split(' ')[0]),info=el('div','item'),right=el('div','right'),actions=el('div','actions');
         const edit=el('button','plain edit','Изменить'),del=el('button','plain edit danger','Удалить');edit.type=del.type='button';
         edit.onclick=()=>open(t);del.onclick=()=>{if(removeTransaction(t.id))render();};
