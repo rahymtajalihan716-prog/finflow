@@ -1,4 +1,4 @@
-const CACHE='finflow-static-qarjy-v200';
+const CACHE='finflow-static-qarjy-v210';
 const PDF_ASSETS=['./pdf.min.mjs','./pdf.worker.min.mjs'];
 const ASSETS=['./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
